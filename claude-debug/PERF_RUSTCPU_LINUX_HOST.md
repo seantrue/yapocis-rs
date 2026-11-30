@@ -118,7 +118,7 @@ The scripts are in `claude-debug/` (`perf_numbax_vs_cpu.py`, `perf_numbax_vs_cpu
 2. **No host copies on the CPU backend.**
    - **The mechanism:** `RawDevice` gains `runs_on_host()` and `wrap_host()`. Both are off by default, so every GPU backend is unchanged.
    - **On the CPU:** for a synchronous call, `Program::call` wraps the caller's arrays in place, and writes each `out_like` result straight into the array it returns. Nothing is uploaded, zeroed twice or read back.
-   - **An `in` array** is wrapped read-only. A kernel that writes an `in` parameter (yapocis-external's `fill`) gets a private copy, which is discarded, as the GPU's temporary buffer was.
+   - **An `in` array** is wrapped read-only. A kernel that writes an `in` parameter (the research software's kernel companion's `fill`) gets a private copy, which is discarded, as the GPU's temporary buffer was.
    - **Fallback:** an array that isn't 8-byte aligned is copied as before.
 3. **Parallel histogram.** Each 16K-element chunk is counted into its own partial histogram in parallel (`par::map_each`), and the partials are added in chunk order. The counts are integers, so the result is exact.
 
@@ -126,7 +126,7 @@ The scripts are in `claude-debug/` (`perf_numbax_vs_cpu.py`, `perf_numbax_vs_cpu
 - `cargo test --release -p yapocis --features rustcpu`: 72 passed.
 - The workspace on OpenCL, Metal and rustcpu: all pass.
   - **One adjusted test:** `yapocis-rt`'s buffer-cache test now expects the CPU backend not to use the cache. Its checks on aliased arguments and in-place `inout` writes pass through the new path.
-- impressionist-rs yapocis-external against this runtime: 47 passed.
+- The research software's kernel companion, in its Rust engine, against this runtime: 47 passed.
 - Clippy is clean, including the bindings.
 
 ## rustcpu before and after, on the Linux test host

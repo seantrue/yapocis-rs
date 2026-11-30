@@ -6,7 +6,7 @@
 //! (the draws) and `numpy/random/_generator.pyx` / `_bounded_integers.pyx.in`
 //! (which draw each `Generator` method makes, in which order).
 //!
-//! Only the paths Virtual Impressionist and yapocis_external use are ported:
+//! Only the paths the research software and its kernel companion use are ported:
 //! `int64` integers without `use_masked`, float64 and float32 `random`, the
 //! ziggurat normal and exponential, `geometric`, `uniform`, `normal`,
 //! `exponential`, `choice` without replacement and without `p`, `permutation`
