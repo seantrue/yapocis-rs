@@ -1,6 +1,6 @@
-# One setup for the test suites of plumcraft, plumimpress, yapocis-rs, Yapocis3, yapocis-external,
-# impressionist-rs and Virtual-Impressionist on a GitHub-hosted Ubuntu runner: the same system
-# packages and tools as the Claude Code cloud environment's setup script.
+# One setup for the test suites of plumcraft, yapocis-rs, Yapocis3 and the maintainer's other
+# repositories on a GitHub-hosted Ubuntu runner: the same system packages and tools as the
+# Claude Code cloud environment's setup script.
 #
 #   - uses: seantrue/yapocis-rs/.github/actions/test-env@main
 #     with: { python: "false" }

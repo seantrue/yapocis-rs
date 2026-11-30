@@ -249,7 +249,7 @@ pub fn resize_f32(img: &Array2<f32>, width: usize, height: usize, filter: Filter
         let mut ss = 0.0f64;
         for (y, w) in vk[yy].iter().enumerate().take(n) {
             // clang contracts this loop's `ss += pixel * k[y]` into a fused multiply-add on
-            // arm64, but not the horizontal one's (claude-debug/standalone/pil_probe in impcraft)
+            // arm64, but not the horizontal one's (a pil_probe in an application built on yapocis-rs)
             ss = (temp[[y + ymin, xx]] as f64).mul_add(*w, ss);
         }
         ss as f32
@@ -266,7 +266,7 @@ mod tests {
     use super::*;
 
     /// Checksums from Pillow 12.3.0
-    /// (impcraft `claude-debug/standalone/pil_probe/pil_resize_ref.py`).
+    /// (`pil_resize_ref.py`, a probe in an application built on yapocis-rs).
     #[test]
     fn matches_pillow() {
         type Case = ((u32, u32), (u32, u32), u64);
@@ -308,8 +308,8 @@ mod tests {
             .fold(0u128, |s, (i, v)| (s + (i as u128 + 1) * v as u128) % m) as u64
     }
 
-    /// Checksums from Pillow 12.3.0 (impcraft
-    /// `claude-debug/standalone/pil_probe/pil_resize_ref2.py`).
+    /// Checksums from Pillow 12.3.0 (`pil_resize_ref2.py`, a probe in an application
+    /// built on yapocis-rs).
     #[test]
     fn lanczos_float_and_luma_match_pillow() {
         for ((w, h), (nw, nh), want) in [

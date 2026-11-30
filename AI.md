@@ -17,6 +17,20 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-11-30 — Private project names out of the tracked files (Claude Opus 5.5)
+
+**What the maintainer decided.** Follow-up card 6A: "Replace them in one pull request after #32 to #34 merge", for the lines of this public repository that named private projects.
+
+**What the AI did.** Every tracked line naming a private project, a private host or a home path was reworded to a role: "the research software" (its Python engine, its Rust engine, its kernel companion), "an application built on it", or "an embedding project's bundle" where a sentence is about the mechanism. The maintainer's quoted words are kept, with a private token inside a quote replaced by a bracketed role. Comments, docs and metadata only: 68 lines added and 75 removed across 15 files (`git diff --cached --numstat`, this entry left out):
+- `AI.md` (32 lines): every entry kept with its meaning; only the names changed.
+- `.claude/skills/test-affected/SKILL.md` (4 added, 10 removed): it names only public repositories, says a private repository's copy adds that repository's own rules, and drops the private companion-to-engine rule, which belongs in the private copies. `affected.py` is unchanged.
+- `README.md` (6/7), `claude-debug/MISSING_INTERFACES.md` (7/7), `claude-debug/PERF_RUSTCPU_LINUX_HOST.md` (2/2), and the test-env action's header comment (3/3).
+- Doc comments in `bindings/python` (`Cargo.toml`, `src/lib.rs`), `npexact` (`lib.rs`, `order.rs`, `random/mod.rs`, and the crate description in `Cargo.toml`), `yapocis-rt`'s `cpu/kernels/mod.rs`, and `yapocis`'s `lib/pil.rs` and `tests/truetrace_stages.rs` (14/14).
+
+**Left as is.** The maintainer's public GitHub account in URLs that builds and CI fetch (`Cargo.toml`, `Cargo.lock`, `ci.yml`, `bundle/SOURCE`, the test-env usage line), and in the public links of `README.md`, `CLAUDE.md` and an earlier entry here: it names a public account, not a private project.
+
+**Checked.** Both private-name searches over the tracked files find only those URLs; `cargo fmt --all --check`; clippy `-D warnings` on the workspace (`yapocis/ocl,yapocis/metal,yapocis/rustcpu`) and on `bindings/python`. No tests were run, since no code changed.
+
 ### 2026-11-30 — The shared CI set-up: no PoCL, and a failed package download stops the job (Claude Fable 5.2)
 
 **What the maintainer decided.** Two follow-up cards, answered "3B" and "4A": "Remove it, and move any job that used it to rustcpu" (PoCL in the shared CI set-up) and "Fix the action now: a failed download fails that step, and nothing empty is cached" (B1).
@@ -105,13 +119,13 @@ Later direction and corrections are credited in the entries below.
 
 ### 2026-11-13 — test-env runs the apt packages' install scripts after a cache restore (Claude Opus 5.5)
 
-**What the maintainer asked for.** "yapocis-rs: yes" to the proposed fix, after impressionist-rs's first CI run failed to link.
+**What the maintainer asked for.** "yapocis-rs: yes" to the proposed fix, after the research software's Rust engine's first CI run failed to link.
 
-**What the AI did.** impressionist-rs's CI (PR #64 there) failed with `unable to find library -lopenblas`, on a run whose apt step was a cache hit. `awalsh128/cache-apt-pkgs-action` restores package files but runs no install scripts by default, and libopenblas-dev's `libopenblas.so` is an update-alternatives link made by its postinst. `.github/actions/test-env/action.yml` now sets `execute_install_scripts: true` and bumps the cache `version` to 3, since the scripts are cached only from a fresh cache (~6 lines). The cause is inferred from the log (cache hit, then the missing link), not confirmed on a runner; impressionist-rs's rerun is the check.
+**What the AI did.** The research software's Rust engine's CI (PR #64 there) failed with `unable to find library -lopenblas`, on a run whose apt step was a cache hit. `awalsh128/cache-apt-pkgs-action` restores package files but runs no install scripts by default, and libopenblas-dev's `libopenblas.so` is an update-alternatives link made by its postinst. `.github/actions/test-env/action.yml` now sets `execute_install_scripts: true` and bumps the cache `version` to 3, since the scripts are cached only from a fresh cache (~6 lines). The cause is inferred from the log (cache hit, then the missing link), not confirmed on a runner; the Rust engine's rerun is the check.
 
-**That fix was incomplete (same day).** impressionist-rs's rerun passed, and the AI reported it as confirming the fix; it didn't: the version bump made that run a cache miss, a real install. The next cached runs (plumimpress #39, Virtual-Impressionist #88) still failed with `-lopenblas`. Their logs showed the install scripts do run after a restore, but libopenblas-pthread-dev's postinst fails creating a slave link into `cmake/openblas/`, a folder the restore doesn't make, so `libopenblas.so` is never linked. test-env now makes `libopenblas.so` and `libopenblas.so.0` from `openblas-pthread/` where they're missing, then runs ldconfig (~16 lines). The next cached run in each repo is the check.
+**That fix was incomplete (same day).** The Rust engine's rerun passed, and the AI reported it as confirming the fix; it didn't: the version bump made that run a cache miss, a real install. The next cached runs (#39 in an application built on it, #88 in the research software's Python engine) still failed with `-lopenblas`. Their logs showed the install scripts do run after a restore, but libopenblas-pthread-dev's postinst fails creating a slave link into `cmake/openblas/`, a folder the restore doesn't make, so `libopenblas.so` is never linked. test-env now makes `libopenblas.so` and `libopenblas.so.0` from `openblas-pthread/` where they're missing, then runs ldconfig (~16 lines). The next cached run in each repo is the check.
 
-**Defect in AI-written code.** The test-env action, written earlier the same day, cached apt packages without their install scripts; caught by impressionist-rs's CI.
+**Defect in AI-written code.** The test-env action, written earlier the same day, cached apt packages without their install scripts; caught by the research software's Rust engine's CI.
 
 ### 2026-11-13 — test-affected: run the tests a change can reach, in tiers (Claude Opus 5.5)
 
@@ -123,14 +137,14 @@ Later direction and corrections are credited in the entries below.
   - Python: test files that name a changed kernel, interface or module (`grep_stem`), or explicit `[[python.map]]` rules.
   - Each run gets a fresh `COMMONKIT_TEST_RUN`/`STORE_ROOT`/`MARK_DIR`, as CI does, and md5 only (b3 again when hashing or the store changed).
   - Tiers: 0 after each edit, 1 before a commit, 2 the repo's documented gate, run in the background.
-- The same SKILL.md and `affected.py` are in plumcraft, yapocis-rs, Yapocis3 and impressionist-rs; a change goes to all four.
+- The same SKILL.md and `affected.py` are in plumcraft, yapocis-rs, Yapocis3 and the research software's Rust engine; a change goes to all four.
 - Here: `.test-affected.toml` (tier 0 rustcpu, release; tiers 1 and 2 add `ocl`+`metal` on macOS and `cuda`+`ocl` on Linux; `pkg/feature` flags are dropped when their package isn't selected, since cargo refuses them otherwise), and `.config/nextest.toml` (`quick`: fail fast, failures only).
 
 **Measured** on a 4-core Linux container: `cargo nextest run --release --workspace --features yapocis/rustcpu` builds in 136 s and runs 127 tests in 7 s (one CNN test is 6.8 s). The build needs `CARGO_NET_GIT_FETCH_WITH_CLI=true` behind a proxy, and `gitlab.freedesktop.org` reachable for the patched freetype-sys's FreeType submodule.
 
 **Not verified:** the GPU tiers (no device here).
 
-**Follow-up (same day).** The skill now also lives in plumimpress, yapocis-external and Virtual-Impressionist; SKILL.md lists all seven repos and adds the yapocis-external → impressionist-rs rule (re-export the bundle, port the CPU kernel, run impressionist-rs's tier 0). SKILL.md and affected.py stay identical in all seven.
+**Follow-up (same day).** The skill now also lives in an application built on it, the research software's kernel companion and the research software's Python engine; SKILL.md lists all seven repos and adds the kernel companion → Rust engine rule (re-export the bundle, port the CPU kernel, run the Rust engine's tier 0). SKILL.md and affected.py stay identical in all seven.
 
 **CI (same day).** `.github/actions/test-env/action.yml`, a composite action with the cloud environment's setup for a GitHub-hosted runner: the apt packages (cached), Rust with clippy, rustfmt, rust-cache and cargo-nextest, uv and maturin, and `CARGO_PROFILE_*_DEBUG=0`, `CARGO_INCREMENTAL=0`, `COMMONKIT_STORE_MIN_FREE_GB=2`. It lives here because yapocis-rs is public, so every repo's CI can use it. This repo's `build` and `rustcpu` jobs use it in place of their own toolchain and apt steps; their commands are unchanged. `workflow_dispatch` added.
 
@@ -190,7 +204,7 @@ Later direction and corrections are credited in the entries below.
 
 ### 2026-11-11 — CUDA's open is an error, not a panic, where there is no NVIDIA driver (Claude Opus 5.5)
 
-**What the maintainer asked for.** PlumImpress B7: "deploy on Cuda by preferences over OpenCL". PlumImpress now tries CUDA first off the Mac, so a Linux machine with no NVIDIA driver must fall back to OpenCL, not lose its engine.
+**What the maintainer asked for.** Bug B7 of an application built on it: "deploy on Cuda by preferences over OpenCL". That application now tries CUDA first off the Mac, so a Linux machine with no NVIDIA driver must fall back to OpenCL, not lose its engine.
 
 **The defect.** cudarc (`dynamic-loading`) loads libcuda and NVRTC on first use and panics when either isn't there, so `CudaDevice::open` panicked instead of returning an error; `Device::default` with the `cuda` feature panicked on such a machine before reaching OpenCL. AI-written code (the CUDA backend) that assumed a driver.
 
@@ -200,7 +214,7 @@ Later direction and corrections are credited in the entries below.
 
 ### 2026-11-09 — A software renderer (Windows' WARP) is no longer taken for a GPU (Claude Opus 5.5)
 
-**What the maintainer asked for.** While virtimp_com_app's desktop app was being brought up on a Windows 11 ARM64 VM, the maintainer asked whether it was now "finding an OpenCL engine, and if so, if it's slower", then said "Yes" to fixing the choice here, on a branch, and testing it there.
+**What the maintainer asked for.** While the research software's desktop app was being brought up on a Windows 11 ARM64 VM, the maintainer asked whether it was now "finding an OpenCL engine, and if so, if it's slower", then said "Yes" to fixing the choice here, on a branch, and testing it there.
 
 **What happened.** The VM has no GPU driver. Microsoft's OpenCL, OpenGL and Vulkan Compatibility Pack (installed for the app's OpenGL window) exposes Windows' software rasterizer as an OpenCL device named "Microsoft Basic Render Driver" (WARP, via OpenCLOn12). `Device::default` takes the first backend that opens, and OpenCL comes before rustcpu, so it chose WARP. A Pen and Ink #1 render that rustcpu did in 35.7 s had not finished on WARP after about 8 minutes at 100% of 4 vCPUs; the app's window starved meanwhile.
 
@@ -212,26 +226,26 @@ Later direction and corrections are credited in the entries below.
 
 **Checked.**
 - Mac: `cargo fmt`; clippy clean with `-D warnings` as CLAUDE.md gives it (`--features yapocis/ocl,yapocis/metal`) and for `yapocis-rt` with `ocl,rustcpu,metal`; `cargo test --release -p yapocis-rt --lib --features ocl,rustcpu,metal`: 13 passed (the 10 new ones among them).
-- ARM64 VM, compatibility pack installed, no `YAPOCIS_BACKEND`: virtimp_com_app's desktop app built against this branch (all five yapocis-rs crates patched to a local copy) chose `rustcpu: cpu` and rendered Pen and Ink #1 in 4.9 s.
+- ARM64 VM, compatibility pack installed, no `YAPOCIS_BACKEND`: the research software's desktop app built against this branch (all five yapocis-rs crates patched to a local copy) chose `rustcpu: cpu` and rendered Pen and Ink #1 in 4.9 s.
 - Not checked: a machine with both a real GPU and WARP in its OpenCL list (covered only by the unit test), and the full GPU/parity suites, which this doesn't touch.
 
 **Ruled out.** `cargo clippy -p yapocis-rt --all-targets` with no backend feature fails with 4 errors (unreachable statement, unused `mut` and `selector`, `select` unused). They are the same on `main` before this change; that configuration isn't one CLAUDE.md builds.
 
 ### 2026-11-08 — Python bindings: embeddable, and NumPy arrays used in place (Claude Opus 5.5)
 
-The maintainer asked to "Bring ../impressionist forward to new crates", chose "Add the rustcpu engine", and then chose a wheel built from impressionist-rs that carries yapocis_external's ports too. Later: "Fix the GPU bugs, too".
+The maintainer asked to "Bring [the research software] forward to new crates", chose "Add the rustcpu engine", and then chose a wheel built from the research software's Rust engine that carries its kernel companion's ports too. Later: "Fix the GPU bugs, too".
 
 **What the AI did** (~130 LOC changed):
-- **Embeddable bindings.** `bindings/python` (`yapocis-py`) is also an rlib, with `add_to_module`. Its own module entry point is behind a default-on `module` feature. An extension module that also registers its own CPU ports can therefore build on it: impressionist-rs's `bindings/python` does, for yapocis_external. The two must share one yapocis-rt, so both come from the same yapocis-rs revision.
+- **Embeddable bindings.** `bindings/python` (`yapocis-py`) is also an rlib, with `add_to_module`. Its own module entry point is behind a default-on `module` feature. An extension module that also registers its own CPU ports can therefore build on it: the research software's Rust engine's `bindings/python` does, for its kernel companion. The two must share one yapocis-rt, so both come from the same yapocis-rs revision.
 - **NumPy arrays used in place.** The bindings now treat a NumPy array as its own device buffer, as numbax does and as a GPU's buffer bound to the array does. Each array is wrapped in place, writable, through the new public `BufferAny::wrap_host`, whatever the parameter's role, so a kernel's write to an `in` parameter persists. An array passed twice is one buffer; read-only arrays are never written; an array the backend can't use in place is copied in and back.
-- **Why:** yapocis_external's `label` interface declares `first`'s output as `in`, and Virtual Impressionist relies on the kernel's write to it persisting, as it does on a GPU and on numbax. Before this change, VI's two label tests produced empty pictures on rustcpu.
+- **Why:** the kernel companion's `label` interface declares `first`'s output as `in`, and the research software relies on the kernel's write to it persisting, as it does on a GPU and on numbax. Before this change, its two label tests produced empty pictures on rustcpu.
 - **README:** how to embed the bindings.
 
 **Verified (M4 MacBook):**
 - **yapocis-rs:** workspace tests (OpenCL, Metal, rustcpu) without npexact, 90 passed; `-p npexact`, 28 passed.
   - In a combined run the five npexact fixture tests failed. Their test binaries had been built from another session's scratch copy of yapocis-rs (`/private/tmp/.../rsmerge/yapocis-rs`), which shares this target directory, and they looked for fixtures under that copy's path. Built here, they pass.
 - **Yapocis3** with the rebuilt wheel, `tests/lib` and `tests/backend` on rustcpu: 442 passed, 44 skipped, 0 failed.
-- **Virtual Impressionist** on the impressionist-rs wheel built from this: 699 passed, 0 failed (3 failed before).
+- **The research software's Python engine** on the Rust engine's wheel built from this: 699 passed, 0 failed (3 failed before).
 - Clippy is clean, including the bindings with and without `module`.
 
 
@@ -258,7 +272,7 @@ The maintainer asked for a rustcpu performance test on the Linux test host, then
 **Verified (M4 MacBook):**
 - `cargo test --release -p yapocis --features rustcpu`: 72 passed.
 - The workspace on OpenCL, Metal and rustcpu: all passed, after the buffer-cache test was adjusted.
-- impressionist-rs's yapocis-external against this runtime: 47 passed.
+- The research software's kernel companion, in its Rust engine, against this runtime: 47 passed.
 - Clippy is clean, including the bindings.
 
 **Defects and corrections:**
@@ -271,7 +285,7 @@ The maintainer asked for a rustcpu performance test on the Linux test host, then
 
 The maintainer: "Start a worktree to provide a CPU only version of all kernels. Emphasize simplicity and readability of the generated code. The object is to provide a fallback for systems … that do not have any GPU (even a software OpenCL) implementation … Attempt parallelism only if it is easy to reason about." Later: "go ahead with rustcpu" (a Yapocis3 backend through Python bindings), and "backend name should be the same -- lets go with rustcpu for both."
 
-**The backend (`yapocis-rt`, feature `rustcpu`, `Backend::RustCpu`).** It implements the existing `RawDevice` interface, so argument derivation, dispatch sizes, the buffer cache and every library port are shared with the GPU backends. Buffers are host memory. "Compiling" an interface looks up its Rust ports, and a launch calls the port with the arguments in the OpenCL kernel's order. The ports follow the bundle's OpenCL text, quirks included: boundary tests, integer types, and `double` literals computed in `f64`. The numbax kernels were only an outline, because they pad and guard differently. The convolution families read their weights back out of the OpenCL source, so weights generated at runtime work too. Parallelism (rayon) is used only where each work item writes just its own outputs, through two helpers (`par::map`, `par::map_chunks`). Histograms, atomics and scatter writes run sequentially. A registry (`cpu::kernels::register`) lets a crate with its own bundle add ports; impressionist-rs's yapocis-external uses it.
+**The backend (`yapocis-rt`, feature `rustcpu`, `Backend::RustCpu`).** It implements the existing `RawDevice` interface, so argument derivation, dispatch sizes, the buffer cache and every library port are shared with the GPU backends. Buffers are host memory. "Compiling" an interface looks up its Rust ports, and a launch calls the port with the arguments in the OpenCL kernel's order. The ports follow the bundle's OpenCL text, quirks included: boundary tests, integer types, and `double` literals computed in `f64`. The numbax kernels were only an outline, because they pad and guard differently. The convolution families read their weights back out of the OpenCL source, so weights generated at runtime work too. Parallelism (rayon) is used only where each work item writes just its own outputs, through two helpers (`par::map`, `par::map_chunks`). Histograms, atomics and scatter writes run sequentially. A registry (`cpu::kernels::register`) lets a crate with its own bundle add ports; the research software's Rust engine uses it for its kernel companion.
 
 - `crates/yapocis-rt/src/cpu/`: the device, argument views and parallel helpers (~420 LOC), and 174 kernel symbols ported in `kernels/` (~3,000 LOC). One coordinating session wrote the plumbing and the convolution, operator and mandelbrot ports; five parallel sub-agents ported the other families.
 - `Backend::source_backend()`: the CPU backend loads the OpenCL source and launches like OpenCL. `BufferAny::alloc`, `upload_bytes` and `download_bytes` are now public, for the bindings.
@@ -281,7 +295,7 @@ The maintainer: "Start a worktree to provide a CPU only version of all kernels. 
 
 **Verified:** on the M4 MacBook, `cargo test --release --workspace` with OpenCL, Metal and rustcpu: 118 passed. `-p yapocis --features rustcpu` alone: 72 passed. Clippy (`-D warnings`) is clean, including the bindings. Not run: CUDA hosts (no change to that path), and Linux CI (it runs when this is pushed).
 
-**Merged:** PR #16, as `abdd32b`, after CI passed: build, bundle-drift, and the new `rustcpu` job, which ran the whole yapocis test suite on the CPU backend on Linux x86-64. The Yapocis3 side of the bindings merged there as PR #77 (`9d4ec87`), and impressionist-rs's ports as PR #48 (`3bdcc2a`).
+**Merged:** PR #16, as `abdd32b`, after CI passed: build, bundle-drift, and the new `rustcpu` job, which ran the whole yapocis test suite on the CPU backend on Linux x86-64. The Yapocis3 side of the bindings merged there as PR #77 (`9d4ec87`), and the research software's Rust engine's ports as PR #48 (`3bdcc2a`).
 
 **Defects and corrections, and how they were caught:**
 - **Missed source lookups:** the first wiring took kernel sources by the backend's own name in `lib::convolve` and `lib::graphics`, so the CPU backend reported "backend unavailable". The test suite caught it.
@@ -313,11 +327,11 @@ The maintainer: "Start a worktree to provide a CPU only version of all kernels. 
 
 ### 2026-11-07 — Metal on iOS (experimental branch `ios-metal`) (Claude Opus 5.5)
 
-The maintainer: "evaluate moving plumimpress to native Mac and iOS on swift", then "Try integrating into ../virtimp_com_app as a local alternative", and on hearing it was Mac-only: "Macos only is useless, almost. Why not iOS?".
+The maintainer: "evaluate moving [an application built on it] to native Mac and iOS on swift", then "Try integrating into [the research software's app] as a local alternative", and on hearing it was Mac-only: "Macos only is useless, almost. Why not iOS?".
 
 `yapocis-rt` built its Metal backend only for `target_os = "macos"`. Four cfgs (`lib.rs`, `device.rs`, `Cargo.toml`) now also take `ios`; `metal.rs` needed no change, because `MTLCopyAllDevices` exists on iOS 18. A research agent found and tried the change on a scratch copy.
 
-**Verified:** the VirtImp app's renderer renders through it on the iPhone simulator's GPU (`metal: Apple iOS simulator GPU`), and on the Mac. A build was installed on the maintainer's iPad Pro (M4) and launched.
+**Verified:** the research software's app's renderer renders through it on the iPhone simulator's GPU (`metal: Apple iOS simulator GPU`), and on the Mac. A build was installed on the maintainer's iPad Pro (M4) and launched.
 
 **Not run:** this repo's own test suite for iOS targets (no iOS CI); a render on the iPad itself, which is still to be tried.
 
@@ -325,19 +339,19 @@ The maintainer: "evaluate moving plumimpress to native Mac and iOS on swift", th
 
 ### 2026-11-07 — `npexact::order::quantile_linear_f32_f64q` (Claude Opus 5.5)
 
-Moving impressionist-rs from yapocis-rs `1fbf919` to `783f2da` moved 26 of PlumImpress's 157 exactness digests, all of them style renders. The cause was 0.1.1's `quantile_linear_f32` (the PlumCraft ports, 49e357d). It now computes the virtual index and gamma in float32, as NumPy 2 does for a Python-float `q`. Virtual Impressionist's digests were recorded with the float64 index the function used before.
+Moving the research software's Rust engine from yapocis-rs `1fbf919` to `783f2da` moved 26 of the 157 exactness digests of an application built on it, all of them style renders. The cause was 0.1.1's `quantile_linear_f32` (the PlumCraft ports, 49e357d). It now computes the virtual index and gamma in float32, as NumPy 2 does for a Python-float `q`. The research software's digests were recorded with the float64 index the function used before.
 
-- **The fix:** both behaviours are kept. `quantile_linear_f32` stays NumPy 2's, which PlumCraft relies on through crates.io. The new `quantile_linear_f32_f64q` is the earlier float64 one, which impressionist-rs now calls.
+- **The fix:** both behaviours are kept. `quantile_linear_f32` stays NumPy 2's, which PlumCraft relies on through crates.io. The new `quantile_linear_f32_f64q` is the earlier float64 one, which the research software's Rust engine now calls.
 - **The test:** on 39,402 cases it equals the float64 formula bit for bit, and it shows that the two functions do differ.
-- **Confirmed:** with the old body restored locally, PlumImpress's gate passed all 157 workflows, each engine starting on an empty checkpoint store.
+- **Confirmed:** with the old body restored locally, that application's gate passed all 157 workflows, each engine starting on an empty checkpoint store.
 - **How the change slipped through:** the AI's first run against the local checkouts reported 156 of 157. The renderer's checkpoint cache is keyed by a fixed code version, so it served stages computed by the old code. The gate now gives each engine an empty store.
 - **Not published:** this exists only on the git branch, not as a crates.io release. ~60 LOC.
 
 ### 2026-11-06 — `npzfile` (zip 9); Histogram and Mandelbrot kernels from Yapocis3 29f8403 (Claude Opus 5.5)
 
-**The zip advisories.** The maintainer asked to "look at the dependabot alerts" on PlumImpress, then to "get started on the zip fix". All four alerts (one critical, two high, one moderate) were against `zip` 6.0.0. It reached PlumImpress only through `ndarray-npy` 0.10's `npz` feature, enabled here and in impressionist-rs, and 0.10 is the newest `ndarray-npy`. The new crate `crates/npzfile` (~190 LOC with its test, `publish = false`) is `ndarray-npy`'s `NpzReader` and `NpzWriter` API on `zip` 9.4 (deflate only), reusing `ndarray-npy`'s `.npy` reading and writing. `yapocis::lib::cnn`, and the tests of `yapocis` and `npexact`, use it. The workspace's `ndarray-npy` no longer turns on `npz`. `Cargo.lock` holds only `zip` 9.4.1. `npexact` itself gained no dependency, since PlumCraft takes it from crates.io.
+**The zip advisories.** The maintainer asked to "look at the dependabot alerts" on an application built on it, then to "get started on the zip fix". All four alerts (one critical, two high, one moderate) were against `zip` 6.0.0. It reached that application only through `ndarray-npy` 0.10's `npz` feature, enabled here and in the research software's Rust engine, and 0.10 is the newest `ndarray-npy`. The new crate `crates/npzfile` (~190 LOC with its test, `publish = false`) is `ndarray-npy`'s `NpzReader` and `NpzWriter` API on `zip` 9.4 (deflate only), reusing `ndarray-npy`'s `.npy` reading and writing. `yapocis::lib::cnn`, and the tests of `yapocis` and `npexact`, use it. The workspace's `ndarray-npy` no longer turns on `npz`. `Cargo.lock` holds only `zip` 9.4.1. `npexact` itself gained no dependency, since PlumCraft takes it from crates.io.
 
-**The kernels.** These were regenerated from Yapocis3 `29f8403` (`bundle/SOURCE`), whose AI.md has the details. They follow the maintainer's rulings on the array/Impressionist comparison: the histogram bins now span `low..high`, and Mandelbrot stops at the first escape. The Metal and OpenCL Mandelbrot parity fixtures were re-recorded on the M4 MacBook. New test `histogram_bins_span_low_to_high`.
+**The kernels.** These were regenerated from Yapocis3 `29f8403` (`bundle/SOURCE`), whose AI.md has the details. They follow the maintainer's rulings on the comparison of the array kernels with the research software's: the histogram bins now span `low..high`, and Mandelbrot stops at the first escape. The Metal and OpenCL Mandelbrot parity fixtures were re-recorded on the M4 MacBook. New test `histogram_bins_span_low_to_high`.
 
 **Verified:** `cargo test --release --features yapocis/ocl,yapocis/metal` and clippy (`-D warnings`) on the M4 MacBook.
 
@@ -443,7 +457,7 @@ The maintainer asked "What is missing for parity between yapocis-rs and yapocis3
 
 **Defects.** Writing the port through a shell heredoc stripped its string escapes. The compiler caught that before any test ran. `svg_regions` still reproduces `write_svg_regions`' outer-ring bug on purpose.
 
-**Tests.** With `yapocis/metal,yapocis/ocl`: 95 passed, 0 failed; clippy and `cargo fmt --check` clean. ImpCraft's `impcraft-local` tests, exact suite included, pass against this tree. `YAPOCIS_PARITY_EXACT=1` fails `coherence` and `custom_weights_match_cpu_and_bundled_variant` with last-bit differences, identically on `543e0c4` without this work, so those failures aren't from here and aren't fixed.
+**Tests.** With `yapocis/metal,yapocis/ocl`: 95 passed, 0 failed; clippy and `cargo fmt --check` clean. The local-engine tests of an application built on it, exact suite included, pass against this tree. `YAPOCIS_PARITY_EXACT=1` fails `coherence` and `custom_weights_match_cpu_and_bundled_variant` with last-bit differences, identically on `543e0c4` without this work, so those failures aren't from here and aren't fixed.
 
 **Not done.** The OpenCL and CUDA fixtures are still from `2909778`, without `regions_svg` cases and with the shape-only FFT check.
 
@@ -459,7 +473,7 @@ The maintainer asked "What is missing for parity between yapocis-rs and yapocis3
 
 ### 2026-10-26 — main merged into dev; bundle from yapocis3 dev `2909778` (Claude Opus 5.5)
 
-**What the maintainer asked for.** "Move the pin" in impcraft and impressionist-rs to the commit with the Windows fixes. Those repositories pin `dev`, which had diverged from `main` here and in yapocis3; the maintainer chose to merge main into dev in both.
+**What the maintainer asked for.** "Move the pin" in [an application built on it and the research software's Rust engine] to the commit with the Windows fixes. Those repositories pin `dev`, which had diverged from `main` here and in yapocis3; the maintainer chose to merge main into dev in both.
 
 **Defect: work aimed at the wrong branch.** The Windows fixes (#1) went to `main` while the downstream projects build from `dev`, and the FFT race they carried was already fixed on dev (yapocis3 `80884c3`, patched into dev's bundle by hand on 2026-10-22). Claude had not looked at dev; the mismatch surfaced only when `npexact`, which exists only on dev, failed to resolve at the main commit.
 
@@ -509,25 +523,25 @@ The maintainer asked "What is missing for parity between yapocis-rs and yapocis3
 
 ### 2026-10-23 — Pillow's resize, exact CNN preprocessing, numpy's complex abs, and the FFT race (Claude Opus 5.5)
 
-**What the maintainer asked for.** "Port all the nodes": ImpCraft's local engine on impressionist-rs, with every node bit-exact against its Python engine.
+**What the maintainer asked for.** "Port all the nodes": the local engine of an application built on it, on the research software's Rust engine, with every node bit-exact against its Python engine.
 
 **What the AI did.**
 - **`lib/pil.rs` (355 lines, new).** Pillow's resize, made exact for Pillow's two paths:
   - 8-bit images use its fixed-point BILINEAR and LANCZOS resampler (`resize`).
   - Float images use `resize_f32`. Pillow fuses the multiply-add in the vertical pass but not the horizontal one, and the port does the same.
   - It also has `to_luma` and `Filter`.
-- **`lib/cnn.rs`, `resnet50.rs`, `vgg16.rs`.** ImageNet preprocessing exact with yapocis3's (Pillow resize and the same float order), plus `predict_array` for ImpCraft's Classify node.
+- **`lib/cnn.rs`, `resnet50.rs`, `vgg16.rs`.** ImageNet preprocessing exact with yapocis3's (Pillow resize and the same float order), plus `predict_array` for that application's Classify node.
 - **npexact.** `cabs_f32` matches numpy's SIMD complex `abs`, which uses a fused multiply-add. Also a `hist.rs` helper and a fix to `random` seeding.
 - **The FFT bundle kernels** carry yapocis3's fix (80884c3 on dev): one work-item per radix-2 butterfly (two raced on one pair, so batch FFTs varied run to run), and the radix-2 path only for power-of-two lengths. `bundle/SOURCE` records the patch.
 - **`truetrace.rs`.** `off_field_iso` uses `contains`, for this toolchain's clippy. The behaviour is the same.
 
 **Testing.**
 - `cargo test --release --workspace --features yapocis/ocl,yapocis/metal` passes on the M4, and clippy is clean.
-- ImpCraft's exact cases cover resize, Classify preprocessing, FFT magnitude and inverse FFT against its Python engine.
+- That application's exact cases cover resize, Classify preprocessing, FFT magnitude and inverse FFT against its Python engine.
 - The CUDA FFT kernel has not yet been run on CUDA.
 
 **Defect record.**
-- The first float resize fused both passes, and the ImpCraft cases caught the mismatch.
+- The first float resize fused both passes, and that application's cases caught the mismatch.
 - The FFT magnitude first used a plain `hypot`; the exact digests showed numpy's FMA.
 - The FFT race itself predates this work. A bit-exact digest that changed between runs exposed it.
 
@@ -555,9 +569,9 @@ Yapocis3's CUDA truetrace kernel addressed `x` as the fast axis while its wrappe
 
 ### 2026-10-21 — npexact, bundle codegen as a library, truetrace scanline fill, image helpers (Claude Fable 5.1)
 
-**What the maintainer asked for.** The Rust port of Virtual Impressionist (impressionist-rs), with the decision that numpy-exact numerics live here, proven by fixtures numpy itself records.
+**What the maintainer asked for.** The research software's Rust engine, with the decision that numpy-exact numerics live here, proven by fixtures numpy itself records.
 
-**What the AI did.** This entry is reconstructed from that session's report (`../impressionist/claude-debug/rustport_status_20261021.md`, `rustport_spikes_20261021.md`); it was written when the work was first committed on 2026-10-22.
+**What the AI did.** This entry is reconstructed from that session's report (`rustport_status_20261021.md` and `rustport_spikes_20261021.md` in the research software's `claude-debug/`); it was written when the work was first committed on 2026-10-22.
 
 - **`crates/npexact`** (new, ~4,800 lines with tests) ports numpy 2.5.3's host numerics bit for bit:
   - `SeedSequence`, `PCG64` and the `Generator` draws, the ziggurat included;
@@ -568,7 +582,7 @@ Yapocis3's CUDA truetrace kernel addressed `x` as the fast axis while its wrappe
   - `math.fsum`.
   
   The host's fused-multiply-add policy is a parameter. It is proven by fixtures from Yapocis3's `bundle --host-fixtures`.
-- **`yapocis-bundle::codegen`** (new, ~460 lines): the typed-interface generator moved out of `yapocis/build.rs` (409 lines fewer there), so impressionist-rs generates its own bundle's API the same way. `Interface::manifest()` lets each bundle carry its own manifest.
+- **`yapocis-bundle::codegen`** (new, ~460 lines): the typed-interface generator moved out of `yapocis/build.rs` (409 lines fewer there), so the research software's Rust engine generates its own bundle's API the same way. `Interface::manifest()` lets each bundle carry its own manifest.
 - **`lib/truetrace.rs`:** float64 `fsum` geometry and the even-odd scanline fill (`fill_polygons`), matching Yapocis3. The earcut and graphics-kernel path was dropped because the C++ and Rust earcut libraries triangulate differently. New fixtures: `truetrace.fill.npz`.
 - **`lib/image.rs`:** `normalize` and `align_image`, as `yapocis.utils.basic` has them.
 - **Tests:** `cnn`, `convolve`, `graphics`, `processing` and `tests/common` adjusted for per-device fixtures and the new cases.
