@@ -54,9 +54,10 @@ pub trait RawDevice: Send + Sync {
     }
     /// A software stand-in for a GPU: Windows' WARP ("Microsoft Basic Render
     /// Driver"), which the OpenCL, OpenGL and Vulkan Compatibility Pack offers
-    /// as an OpenCL device on a machine with no GPU driver. It works, but far
-    /// slower than the CPU backend, so [`crate::Device::default`] takes it only
-    /// when no other backend opens a device.
+    /// as an OpenCL device on a machine with no GPU driver, or PoCL, which runs
+    /// OpenCL on the CPU. Both work, but the CPU backend does the same work
+    /// natively (WARP is far slower than it), so [`crate::Device::default`]
+    /// takes a stand-in only when no other backend opens a device.
     fn is_software_renderer(&self) -> bool {
         false
     }

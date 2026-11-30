@@ -488,9 +488,10 @@ fn anisodiff_rgb_variants_match_python() {
 
 /// PoCL's FFT fixture, by SHA-256: its `spec_seq` was recorded while the DFT computed its
 /// angle as a float product (off by up to 0.02 in this spectrogram). The kernels and the CPU
-/// port now reduce the angle in integers, so until the fixture is re-recorded on the Windows
-/// VM only the shape of `spec_seq` is checked against it. The entry stops matching (and the
-/// values are compared again) as soon as the file changes.
+/// port now reduce the angle in integers, so only the shape of `spec_seq` is checked against
+/// it. PoCL's fixtures are no longer re-recorded (the maintainer, 2026-11-30: "Do not bother
+/// with PoCL"); should the file ever change, the entry stops matching and the values are
+/// compared again.
 const STALE_SPEC_SEQ: (&str, &str) = (
     "lib/ocl/cpu/fft.analysis.npz",
     "87b820da34912e03029214115d596cc1e455ae7f135afd38bb13abbb0e91b15c",

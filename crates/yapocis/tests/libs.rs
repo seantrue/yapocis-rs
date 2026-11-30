@@ -4,19 +4,12 @@ use ndarray::{Array1, Array2, Array3};
 use num_complex::Complex;
 use yapocis::lib::fft::Window;
 use yapocis::lib::{Anisodiff, Colormath, Fft, Gaussian, Hsi, Median, Zcs};
-use yapocis::{available_backends, Device};
+use yapocis::Device;
+
+mod common;
 
 fn devices() -> Vec<Device> {
-    available_backends()
-        .into_iter()
-        .filter_map(|b| match Device::open(b, None) {
-            Ok(d) => Some(d),
-            Err(e) => {
-                eprintln!("skipping {b:?}: {e}");
-                None
-            }
-        })
-        .collect()
+    common::devices()
 }
 
 fn test_image(w: usize, h: usize) -> Array2<f32> {
@@ -259,5 +252,24 @@ fn fft_roundtrip_and_peak() {
         }
         let power = fft.power_spectrum(&spectrum.view()).unwrap();
         assert_eq!(power.len(), n);
+    }
+}
+
+/// Where PoCL is installed (its device is named "pthread-<the CPU's name>" on Linux), the
+/// driver's own version string marks it as a software stand-in, and it is not the device
+/// OpenCL opens by default while another exists. Skips where no such device opens.
+#[test]
+fn pocl_is_a_software_stand_in_and_not_the_default() {
+    if !yapocis::available_backends().contains(&yapocis::Backend::Ocl) {
+        return;
+    }
+    let Ok(pocl) = Device::open(yapocis::Backend::Ocl, Some("pthread-")) else {
+        eprintln!("no PoCL device here");
+        return;
+    };
+    assert!(pocl.is_software_renderer(), "{}", pocl.name());
+    let default = Device::open(yapocis::Backend::Ocl, None).unwrap();
+    if default.name() != pocl.name() {
+        assert!(!default.is_software_renderer(), "{}", default.name());
     }
 }

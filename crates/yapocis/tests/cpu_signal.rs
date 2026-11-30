@@ -10,13 +10,12 @@ use num_complex::Complex;
 use yapocis::lib::fft::Window;
 use yapocis::lib::simplex::{Params2d, Params3d};
 use yapocis::lib::{Fft, Simplex, TrueTrace};
-use yapocis::{available_backends, Backend, Device};
+use yapocis::{Backend, Device};
+
+mod common;
 
 fn open(backend: Backend) -> Option<Device> {
-    if !available_backends().contains(&backend) {
-        return None;
-    }
-    Device::open(backend, None).ok()
+    common::open(backend)
 }
 
 /// The CPU device and the GPU devices to compare it with.

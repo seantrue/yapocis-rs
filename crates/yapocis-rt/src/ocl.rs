@@ -1,7 +1,7 @@
 //! OpenCL backend on `opencl3`, mirroring `yapocis/ocl/{device,device_manager,kernel}.py`.
 
 use crate::cache;
-use crate::device::{is_software_renderer_name, prefer, select};
+use crate::device::{is_pocl_version, is_software_renderer_name, prefer, select};
 use crate::error::{Error, Result};
 use crate::raw::{RawArg, RawBuffer, RawDevice, RawEvent, RawProgram};
 use opencl3::command_queue::CommandQueue;
@@ -31,6 +31,8 @@ pub struct OclDevice {
     queue: CommandQueue,
     name: String,
     identity: String,
+    /// WARP or PoCL: see [`RawDevice::is_software_renderer`].
+    software: bool,
 }
 
 // OpenCL objects are thread-safe (the spec requires it for everything but
@@ -61,8 +63,18 @@ impl OclDevice {
                     .unwrap_or(false)
             })
             .collect();
+        // PoCL is known by its version string ("OpenCL 3.0 PoCL 7.2 ...",
+        // "OpenCL 1.2 pocl HSTR: ..."): its device names vary ("cpu",
+        // "pthread-<the CPU's name>").
+        let soft: Vec<bool> = devices
+            .iter()
+            .zip(&names)
+            .map(|(d, name)| {
+                is_software_renderer_name(name) || is_pocl_version(&d.version().unwrap_or_default())
+            })
+            .collect();
         let index = select(B, &names, selector, |names| {
-            preferred_device(names, &is_cpu)
+            preferred_device(names, &is_cpu, &soft)
         })?;
         let device = Device::new(ids[index]);
         let context = Context::from_device(&device).map_err(|e| err("create context", e))?;
@@ -82,6 +94,7 @@ impl OclDevice {
             queue,
             name: names[index].clone(),
             identity,
+            software: soft[index],
         })
     }
 
@@ -92,12 +105,12 @@ impl OclDevice {
 
 /// The device to use when none is asked for. As ocl/device.py: non-CPU nvidia,
 /// amd, intel; then CPU in the same order; then the first other non-CPU
-/// device; else the last device. A software renderer (WARP, see
-/// [`is_software_renderer_name`]) is never one of those picks while another
-/// device exists: on a machine with a GPU and the compatibility pack,
-/// OpenCLOn12 can list WARP beside the GPU's own adapter.
-fn preferred_device(names: &[String], is_cpu: &[bool]) -> Option<usize> {
-    let soft: Vec<bool> = names.iter().map(|n| is_software_renderer_name(n)).collect();
+/// device; else the last device. A software stand-in (`soft`: WARP, see
+/// [`is_software_renderer_name`], or PoCL, see [`is_pocl_version`]) is never
+/// one of those picks while another device exists: on a machine with a GPU and
+/// the compatibility pack, OpenCLOn12 can list WARP beside the GPU's own
+/// adapter, and PoCL is often installed beside a vendor's driver.
+fn preferred_device(names: &[String], is_cpu: &[bool], soft: &[bool]) -> Option<usize> {
     for pass in [false, true] {
         for key in ["nvidia", "amd", "intel"] {
             if let Some(i) = (0..names.len()).find(|&i| {
@@ -171,7 +184,7 @@ impl RawDevice for OclDevice {
     }
 
     fn is_software_renderer(&self) -> bool {
-        is_software_renderer_name(&self.name)
+        self.software
     }
 
     fn compile(
@@ -355,22 +368,53 @@ impl RawDevice for OclDevice {
 #[cfg(test)]
 mod tests {
     use super::preferred_device;
+    use crate::device::{is_pocl_version, is_software_renderer_name};
 
     const WARP: &str = "Microsoft Basic Render Driver";
+    /// PoCL's device beside NVIDIA's driver on a Linux machine, and its version.
+    const POCL: &str = "pthread-Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz";
+    const POCL_VERSION: &str = "OpenCL 1.2 pocl HSTR: pthread-x86_64-pc-linux-gnu-broadwell";
+    /// Intel's CPU runtime: a CPU device that is not PoCL.
+    const INTEL_CPU: &str = "Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz";
 
+    /// `(name, is a CPU device)`; a device named [`POCL`] reports PoCL's version.
     fn pick(devices: &[(&str, bool)]) -> Option<usize> {
         let names: Vec<String> = devices.iter().map(|(n, _)| n.to_string()).collect();
         let is_cpu: Vec<bool> = devices.iter().map(|&(_, c)| c).collect();
-        preferred_device(&names, &is_cpu)
+        let soft: Vec<bool> = devices
+            .iter()
+            .map(|&(n, _)| {
+                let version = if n == POCL {
+                    POCL_VERSION
+                } else {
+                    "OpenCL 3.0"
+                };
+                is_software_renderer_name(n) || is_pocl_version(version)
+            })
+            .collect();
+        preferred_device(&names, &is_cpu, &soft)
     }
 
     #[test]
     fn a_vendor_gpu_still_comes_first() {
-        let devices = [
-            ("pthread-haswell", true),
-            ("NVIDIA GeForce RTX 3080", false),
-        ];
+        let devices = [(POCL, true), ("NVIDIA GeForce RTX 3080", false)];
         assert_eq!(pick(&devices), Some(1));
+    }
+
+    #[test]
+    fn a_vendor_cpu_runtime_wins_over_pocl() {
+        // Both are CPU devices with "intel" in the name; PoCL is listed first.
+        let devices = [(POCL, true), (INTEL_CPU, true)];
+        assert_eq!(pick(&devices), Some(1));
+    }
+
+    #[test]
+    fn pocl_alone_is_left_to_the_last_device_rule() {
+        // None: select() then takes the last device, PoCL, so asking for
+        // OpenCL explicitly still works; Device::default passes it over for
+        // the CPU backend.
+        assert_eq!(pick(&[(POCL, true)]), None);
+        assert_eq!(pick(&[(POCL, true), (WARP, false)]), None);
     }
 
     #[test]
@@ -382,7 +426,7 @@ mod tests {
 
     #[test]
     fn a_cpu_device_wins_over_warp() {
-        let devices = [("pthread-haswell", true), (WARP, false)];
+        let devices = [(INTEL_CPU, true), (WARP, false)];
         assert_eq!(pick(&devices), Some(0));
     }
 
@@ -395,7 +439,7 @@ mod tests {
 
     #[test]
     fn otherwise_the_last_device_as_before() {
-        let devices = [("pthread-a", true), ("pthread-b", true)];
+        let devices = [("cpu-a", true), ("cpu-b", true)];
         assert_eq!(pick(&devices), Some(1));
     }
 }

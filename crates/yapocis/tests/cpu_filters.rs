@@ -82,7 +82,7 @@ fn cpu_filters_match_gpu_backends() {
     let others: Vec<Device> = available_backends()
         .into_iter()
         .filter(|&b| b != Backend::RustCpu)
-        .filter_map(|b| Device::open(b, None).ok())
+        .filter_map(common::open)
         .collect();
     if others.is_empty() {
         eprintln!("no GPU backend to compare with");
