@@ -288,6 +288,10 @@ Explanation by chatGPT 2023-02-15
 */
 
 /* Perona-Malik filter for 1,2,3,4 channel images*/
+/* A three-plane pixel occupies four floats in the buffer, as OpenCL's and Metal's float3 does
+   (CUDA's own float3 is twelve bytes). The fourth float is neither read nor written. */
+#define LOAD3(p) make_float3((p).x, (p).y, (p).z)
+
 
 extern "C" __kernel
 void filterImage(int width, int height, FLOAT *input, float scale, float step_size, FLOAT *output)
@@ -297,14 +301,14 @@ void filterImage(int width, int height, FLOAT *input, float scale, float step_si
     int x = X(i);
     int y = Y(i);
     FLOAT CF;
-    FLOAT central = input[i];
+    FLOAT central = (input[i]);
     FLOAT invscale = 1.0f/scale;
     // CUDA X(i) runs along height and Y(i) along width (helpers.mako)
     if ((0<x) && (x<(height-1)) && ((0<y) && (y<(width-1)))) {
-      FLOAT n = input[i+1];
-      FLOAT s = input[i-1];
-      FLOAT e = input[i-height];
-      FLOAT w = input[i+height];
+      FLOAT n = (input[i+1]);
+      FLOAT s = (input[i-1]);
+      FLOAT e = (input[i-height]);
+      FLOAT w = (input[i+height]);
       FLOAT di = n-central;
       CF = di*invscale;
       CF = ONE/(ONE + (CF * CF));
@@ -336,14 +340,14 @@ void filterImage2(int width, int height, FLOAT2 *input, float scale, float step_
     int x = X(i);
     int y = Y(i);
     FLOAT2 CF;
-    FLOAT2 central = input[i];
+    FLOAT2 central = (input[i]);
     FLOAT2 invscale = make_float2_broadcast(1.0f/scale);
     // CUDA X(i) runs along height and Y(i) along width (helpers.mako)
     if ((0<x) && (x<(height-1)) && ((0<y) && (y<(width-1)))) {
-      FLOAT2 n = input[i+1];
-      FLOAT2 s = input[i-1];
-      FLOAT2 e = input[i-height];
-      FLOAT2 w = input[i+height];
+      FLOAT2 n = (input[i+1]);
+      FLOAT2 s = (input[i-1]);
+      FLOAT2 e = (input[i-height]);
+      FLOAT2 w = (input[i+height]);
       FLOAT2 di = n-central;
       CF = di*invscale;
       CF = ONE2/(ONE2 + (CF * CF));
@@ -368,21 +372,21 @@ void filterImage2(int width, int height, FLOAT2 *input, float scale, float step_
 }
 
 extern "C" __kernel
-void filterImage3(int width, int height, FLOAT3 *input, float scale, float step_size, FLOAT3 *output)
+void filterImage3(int width, int height, float4 *input, float scale, float step_size, float4 *output)
 {
     size_t i = get_global_id(0);
     if (i >= (size_t)width * height) return;
     int x = X(i);
     int y = Y(i);
     FLOAT3 CF;
-    FLOAT3 central = input[i];
+    FLOAT3 central = LOAD3(input[i]);
     FLOAT3 invscale = make_float3_broadcast(1.0f/scale);
     // CUDA X(i) runs along height and Y(i) along width (helpers.mako)
     if ((0<x) && (x<(height-1)) && ((0<y) && (y<(width-1)))) {
-      FLOAT3 n = input[i+1];
-      FLOAT3 s = input[i-1];
-      FLOAT3 e = input[i-height];
-      FLOAT3 w = input[i+height];
+      FLOAT3 n = LOAD3(input[i+1]);
+      FLOAT3 s = LOAD3(input[i-1]);
+      FLOAT3 e = LOAD3(input[i-height]);
+      FLOAT3 w = LOAD3(input[i+height]);
       FLOAT3 di = n-central;
       CF = di*invscale;
       CF = ONE3/(ONE3 + (CF * CF));
@@ -402,7 +406,9 @@ void filterImage3(int width, int height, FLOAT3 *input, float scale, float step_
       accumulator *= step_size;
       central += accumulator;
     }
-    output[i] = central;
+    output[i].x = central.x;
+    output[i].y = central.y;
+    output[i].z = central.z;
     barrier(CLK_GLOBAL_MEM_FENCE);
 }
 
@@ -414,14 +420,14 @@ void filterImage4(int width, int height, FLOAT4 *input, float scale, float step_
     int x = X(i);
     int y = Y(i);
     FLOAT4 CF;
-    FLOAT4 central = input[i];
+    FLOAT4 central = (input[i]);
     FLOAT4 invscale = make_float4_broadcast(1.0f/scale);
     // CUDA X(i) runs along height and Y(i) along width (helpers.mako)
     if ((0<x) && (x<(height-1)) && ((0<y) && (y<(width-1)))) {
-      FLOAT4 n = input[i+1];
-      FLOAT4 s = input[i-1];
-      FLOAT4 e = input[i-height];
-      FLOAT4 w = input[i+height];
+      FLOAT4 n = (input[i+1]);
+      FLOAT4 s = (input[i-1]);
+      FLOAT4 e = (input[i-height]);
+      FLOAT4 w = (input[i+height]);
       FLOAT4 di = n-central;
       CF = di*invscale;
       CF = ONE4/(ONE4 + (CF * CF));

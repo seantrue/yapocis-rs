@@ -84,25 +84,22 @@ fn fft_paths_match_gpu() {
         let g = Fft::load(gpu).unwrap();
         let label = format!("{:?}", gpu.backend());
         // 64 and 256 take the radix-2 path; 512 and 1000 the DFT (512 runs
-        // without a local size, so the radix-2 path is never taken). The DFT's
-        // angles reach thousands of radians, where Metal's fast cos/sin drift,
-        // so only OpenCL is held to it.
-        let sizes: &[usize] = if gpu.backend() == Backend::Ocl {
-            &[64, 256, 512, 1000]
-        } else {
-            &[64, 256]
-        };
-        for &n in sizes {
+        // without a local size, so the radix-2 path is never taken). The DFT
+        // reduces its angle in integers, so every backend is held to it: what
+        // is left is the rounding of a sum of n products, up to 0.0004 on
+        // values near 500 (it was up to 0.12, different on each device, while
+        // the angle was a float product reaching thousands of radians).
+        for &n in &[64usize, 256, 512, 1000] {
             let x = signal(n);
-            let tol = if n > 256 { 2e-3 } else { 1e-4 };
+            let (rtol, atol) = if n > 256 { (1e-5, 1e-3) } else { (1e-4, 1e-4) };
             let fc = c.forward(&x.view()).unwrap();
             let fg = g.forward(&x.view()).unwrap();
             assert_close(
                 &format!("{label} forward {n}"),
                 &flat(fc.as_slice().unwrap()),
                 &flat(fg.as_slice().unwrap()),
-                tol,
-                tol,
+                rtol,
+                atol,
             );
             let ic = c.inverse(&fc.view()).unwrap();
             let ig = g.inverse(&fg.view()).unwrap();
@@ -110,8 +107,8 @@ fn fft_paths_match_gpu() {
                 &format!("{label} inverse {n}"),
                 &flat(ic.as_slice().unwrap()),
                 &flat(ig.as_slice().unwrap()),
-                tol,
-                tol,
+                rtol,
+                atol,
             );
         }
         let batch = Array2::from_shape_fn((6, 128), |(b, i)| {
@@ -195,8 +192,9 @@ fn simplex_matches_gpu() {
         // simplex3d: the noise is discontinuous at simplex boundaries (radius
         // 0.6), so where the GPU's fast math and the exact port fall on
         // opposite sides a pixel jumps by up to ~1e-3. Hold most pixels to
-        // 1e-4 and all to 2e-3. Only OpenCL: Metal's 3-D noise is a different
-        // field (its recorded fixtures differ from OpenCL's by ~0.5).
+        // 1e-4 and all to 2e-3. Only OpenCL: Metal's simplex3d leaves most of
+        // the volume unwritten (Yapocis3 docs/BUGS.md B21), so its recorded
+        // fixtures differ from OpenCL's by ~0.5.
         if gpu.backend() == Backend::Ocl {
             let p = Params3d {
                 seed: 99,

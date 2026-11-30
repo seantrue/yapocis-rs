@@ -17,6 +17,31 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-11-30 — Three tests that failed on NVIDIA: the bundle from Yapocis3 #114, the CPU port's DFT, fixtures (Claude Fable 5.2)
+
+**What the maintainer asked for.** `simplex_matches_gpu`, `fft_paths_match_gpu` and `cpu_filters_match_gpu_backends` failed on the Linux test host (RTX 3080), on main as well as on the colour-space branch. Asked what to do, the maintainer picked the option "Fix them now, before the colour pull requests merge".
+
+**What the AI found.** None of the three was a defect of this library's own code; each was in a kernel it vendors, and each was fixed in Yapocis3 (#114):
+
+- **`simplex_matches_gpu`:** NVIDIA's OpenCL compiler indexes `constant float3 grad3[]` with the wrong stride. Found on the card with pyopencl and the bundled `simplex.cl`: build options and the gradient hash were ruled out, and declaring the table `float4` made the output agree with Apple's OpenCL (worst 0.0014, beside simplex boundaries).
+- **`fft_paths_match_gpu`:** the DFT path's angle was a float32 product reaching n squared. Against float64, on values near 500, it was off by 0.04 at 1,000 samples on Apple OpenCL and in this library's CPU port, 0.12 on Metal and NVIDIA OpenCL, 0.02 on CUDA. The test's own comment already excused Metal for it. The CPU port was a faithful copy of the defect.
+- **`cpu_filters_match_gpu_backends`:** CUDA's `filterImage3` took 12-byte pixels where OpenCL and Metal take 16, and the test gives every backend 16.
+
+**What the AI did.**
+- The bundle regenerated from Yapocis3 `0e85b8e` (its branch `fix/nvidia-kernels`): five sources change (`ocl/simplex.cl`, `ocl/fft.cl`, `metal/fft.metal`, `cuda/fft.cu`, `cuda/anisodiff.cu`), with their manifest hashes and the manifest's yapocis version (1.2.0). `scripts/check-bundle.sh` passes against that tree.
+- `yapocis-rt/src/cpu/kernels/fft.rs` (~10 LOC): the DFT keeps `index * k mod n` in integers, as the kernels now do.
+- `tests/cpu_signal.rs`: `fft_paths_match_gpu` holds every backend, Metal included, to the DFT sizes, at an absolute 0.001 where it allowed 0.002 plus 0.2 % of the value (which on values near 500 was 1.0).
+- Fixtures re-recorded where the kernels' output changes, and nowhere else: `fft.analysis` on Metal and Apple OpenCL (M4 Max) and on CUDA and NVIDIA OpenCL (RTX 3080), where only `spec_seq` moves (by up to 0.05); `simplex.all` on NVIDIA OpenCL, where only `noise3d` moves. Each new file was compared with the old one array by array before it was copied in; the index entries are unchanged.
+- `bundle/SOURCE`: the new ref and what was re-recorded. The line edited there named the Linux test host; it now says "the Linux test host".
+
+**Not re-recorded: PoCL's `fft.analysis`.** The CPU backend replays PoCL's fixtures, recorded on the Windows VM from the old kernel, and its `spec_seq` is now stale. `tests/processing.rs` checks only the shape of `spec_seq` against that file, by its SHA-256, so the comparison comes back by itself when the file is re-recorded (the same arrangement as the stale Mandelbrot fixture in `tests/parity.rs`, ~30 LOC). In the meantime the CPU port's DFT is held to the GPUs by `fft_paths_match_gpu` at 512 and 1,000 samples. Re-recording on the Windows VM is the maintainer's call.
+
+**Checked.** M4 Max (`rustcpu`, `ocl`, `metal`): `cargo nextest run --release -p yapocis -p yapocis-rt`, 93 passed, 0 failed; fmt, clippy `-D warnings` (workspace and `bindings/python`), `cargo doc` with warnings denied, the hash gates and `check-bundle.sh` clean. Linux test host (`rustcpu`, `ocl`, `cuda`, one test at a time because the card is shared): 94 passed, 0 failed, the three above among them. Yapocis3's new tests on the `rustcpu` backend, with the Python binding built from this branch: 59 passed.
+
+**Defects in the AI's own work.** The first run after the bundle change failed `fft_paths_match_gpu` at 512 samples: the CPU port had not been changed yet (an edit was refused because the file had not been read, and the test run went ahead in the same step). The stale PoCL fixture was found by the test, not foreseen in the plan as more than a question.
+
+**Not done.** Three more `simplex3d` defects the probe showed (Metal and CUDA leave voxels unwritten; OpenCL, and so the CPU port, store x and y transposed relative to the documented volume) are recorded in Yapocis3's `docs/BUGS.md` as B21 to B23. `simplex_matches_gpu` holds the CPU to OpenCL only in 3-D (its comment already said Metal's 3-D output differs; B21 is why), and the CPU port shares OpenCL's layout, so the test does not see them.
+
 ### 2026-11-23 — commonkit 0.3 (Claude Opus 5.5)
 
 **What the maintainer asked for.** "Move" the private repos to commonkit 0.3, one branch each, stopping at pull requests, after "Release commonkit" (0.3.0 adds `prune_folder`).
