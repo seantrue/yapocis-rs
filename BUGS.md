@@ -14,4 +14,4 @@ Bugs reported in passing (`bug: …`), kept until fixed. Numbers are never reuse
 - Decision: (the maintainer, 2026-11-30, follow-up card 4A) "Fix the action now: a failed download fails that step, and nothing empty is cached"
 - Issue: #35
 - Cause: the runner image's package index was stale; the cache action did not run `apt-get update`, so it asked for a build the mirror no longer had.
-- Fixed: 2026-11-30, PR #36. The action downloads the packages itself (`apt-get update`, then a download-only install, each tried three times), installs them from the downloaded files with `dpkg -i`, checks every package is installed, and only then saves the cache.
+- Fixed: 2026-11-30, PR #36. The action downloads the packages itself (`apt-get update`, then a download-only install, each tried three times), installs them from the downloaded files with apt, checks every package is installed, and only then saves the cache.
