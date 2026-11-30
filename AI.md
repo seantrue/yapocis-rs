@@ -23,9 +23,13 @@ Later direction and corrections are credited in the entries below.
 
 **What the AI did.** `.github/actions/test-env/action.yml` (~70 LOC replacing ~25):
 - `pocl-opencl-icd` is off the package list. No job needed moving: the AI read every workflow in the seven repositories that use the action, and each one already runs the CPU backend (`rustcpu`), or no kernel at all.
-- The third-party apt cache action is gone. The action now runs `apt-get update` and a download-only install into a folder (each tried three times), installs from those files with apt, checks with `dpkg-query` that every package is installed, checks OpenBLAS's two links, and only then saves the folder as the cache. A cache hit installs from the folder with no network; if that fails, it downloads again. The key holds the runner image's version.
-- The OpenBLAS link workaround is removed: it existed because the old cache restore copied files without running the package's install script, and apt now runs it.
+- The third-party apt cache action is gone. The action now runs `apt-get update` and a download-only install into a folder (each tried three times), installs from those files with `dpkg -i`, checks with `dpkg-query` that every package is installed, checks OpenBLAS's two links, and only then saves the folder as the cache. A cache hit installs from the folder with no network; if that fails, it downloads again. The key holds the runner image's version.
+- The OpenBLAS link workaround is removed: it existed because the old cache restore copied files without running the package's install script, and dpkg now runs it.
 - `BUGS.md` B1 moved to Fixed; issue #35 filed on the maintainer's word ("File all four").
+
+**What the first CI run showed.** The cause of B1: the runner image's package index was stale. After `apt-get update` the same package resolves to a newer build (`…ubuntu1.2`, where the 404 was for `…ubuntu1.1`) and all 13 files download. The old cache action did not refresh the index.
+
+**Defect in the AI's own work, caught by that run.** The first version installed the downloaded files with `apt-get install --no-download <files>`. apt copies local files through its fetch step, which `--no-download` forbids, so both jobs failed with "Unable to fetch some archives". The install is now `dpkg -i` on the downloaded files.
 
 **Checked.** The action's YAML parses and its script passes `bash -n`. The real check is this pull request's own CI, which runs the action from the branch in two jobs (`build` and `rustcpu`); both must pass before this merges.
 
