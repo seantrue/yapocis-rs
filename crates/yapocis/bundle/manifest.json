@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "yapocis_version": "1.1.0",
+  "yapocis_version": "1.2.0",
   "backends": [
     "ocl",
     "metal",
@@ -661,7 +661,7 @@
         },
         "cuda": {
           "path": "cuda/anisodiff.cu",
-          "sha256": "10a856d34ad84bc80233f00b6b503d31aee0a4c32a657bfc5f7ae1ba19a57864",
+          "sha256": "15d88cad5cc33ebe7730755625df9a24f9d1ca25e8271aac16460086b87b372b",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -11639,19 +11639,19 @@
       "sources": {
         "ocl": {
           "path": "ocl/fft.cl",
-          "sha256": "b7edb62c408a13dafd06a98c3f700be5dffcd78ac70c2aac6ae8aaeec1f17b61",
+          "sha256": "531a4ecab9eab376cf5d851de820a48887dc1d00fbc00bc4b32862422c9ff2af",
           "build_options": [
             "-cl-opt-disable"
           ]
         },
         "metal": {
           "path": "metal/fft.metal",
-          "sha256": "decef08a0c4f85de4e07f5841134c049bb177d2c86a79ab241690890ad4f75dc",
+          "sha256": "3c20119caf16932e6b06f19b84f343b4dc18f292de147ec8ecb3418bf85d74e1",
           "build_options": []
         },
         "cuda": {
           "path": "cuda/fft.cu",
-          "sha256": "0d179886014a1865750a61c3aa61fac7bd2cf1bf5f4d34fc6f34ed4438c79266",
+          "sha256": "cae61b7fc8440df4dc4843958c33d0da39da4e9847a6602abe6faa0c9c1e7fef",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -16531,7 +16531,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/simplex.cl",
-          "sha256": "2157570b3efbe1836dd8d692e778be65179139b1d8e529b63c6f629550956027",
+          "sha256": "53c56072ae298e3dd696481a4875e412cec27f820309002e43349bcbc285cb9f",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",

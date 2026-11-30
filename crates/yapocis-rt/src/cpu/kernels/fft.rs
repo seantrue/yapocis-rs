@@ -98,12 +98,19 @@ fn normalize(v: Complex, n: usize, direction: i32) -> Complex {
     }
 }
 
-/// The DFT fallback's output `index`: `angle = -direction * M_2PI * index * k / n`.
+/// The DFT fallback's output `index`: `angle = -direction * M_2PI * m / n`,
+/// where `m` is `index * k mod n`, kept exact in integers as the kernel does
+/// (the product itself reaches `n * n`, too large for an `f32` angle).
 fn dft(input: &[Complex], n: usize, index: usize, direction: i32) -> Complex {
     let mut sum = [0f32; 2];
-    for (k, &x) in input.iter().enumerate().take(n) {
-        let angle = (-direction) as f32 * M_2PI * index as f32 * k as f32 / n as f32;
+    let mut m = 0usize;
+    for &x in input.iter().take(n) {
+        let angle = (-direction) as f32 * M_2PI * m as f32 / n as f32;
         sum = cadd(sum, cmul(x, [angle.cos(), angle.sin()]));
+        m += index;
+        if m >= n {
+            m -= n;
+        }
     }
     normalize(sum, n, direction)
 }
