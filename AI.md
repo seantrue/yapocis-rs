@@ -17,6 +17,26 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-11-30 — The shared CI set-up: no PoCL, and a failed package download stops the job (Claude Fable 5.2)
+
+**What the maintainer decided.** Two follow-up cards, answered "3B" and "4A": "Remove it, and move any job that used it to rustcpu" (PoCL in the shared CI set-up) and "Fix the action now: a failed download fails that step, and nothing empty is cached" (B1).
+
+**What the AI did.** `.github/actions/test-env/action.yml` (~70 LOC replacing ~25):
+- `pocl-opencl-icd` is off the package list. No job needed moving: the AI read every workflow in the seven repositories that use the action, and each one already runs the CPU backend (`rustcpu`), or no kernel at all.
+- The third-party apt cache action is gone. The action now runs `apt-get update` and a download-only install into a folder (each tried three times), installs from those files with `apt-get install <files>`, checks with `dpkg-query` that every package is installed, checks OpenBLAS's two links, and only then saves the folder as the cache. A cache hit installs from the folder with no network; if that fails, it downloads again. The key holds the runner image's version.
+- The OpenBLAS link workaround is removed: it existed because the old cache restore copied files without running the package's install script, and apt now runs it.
+- `BUGS.md` B1 moved to Fixed; issue #35 filed on the maintainer's word ("File all four").
+
+**What the first CI run showed.** The cause of B1: the runner image's package index was stale. After `apt-get update` the same package resolves to a newer build (`…ubuntu1.2`, where the 404 was for `…ubuntu1.1`) and all 13 files download. The old cache action did not refresh the index.
+
+**Defects in the AI's own work, each caught by a CI run.** The first version installed the downloaded files with `apt-get install --no-download <files>`. apt copies local files through its fetch step, which `--no-download` forbids, so both jobs failed with "Unable to fetch some archives". The second used `dpkg -i`, which cannot order an upgrade: one downloaded package replaces a library already on the image and "breaks" the older build of its sibling, so dpkg refused it. The install is now `apt-get install <files>` without `--no-download`: apt orders it, and uses the network only for a dependency that is in neither the folder nor the image.
+
+**A third, found by re-running the green run to exercise a cache hit.** The cache was restored and the job passed, but apt fetched 10 of the 13 packages from the mirror again: for a build its index knows, it preferred the mirror to the named file. The folder is now also given to apt as its archive cache (`Dir::Cache::archives`), so those are taken from it.
+
+**Checked.** The action's YAML parses and its script passes `bash -n`. The real check is this pull request's own CI, which runs the action from the branch in two jobs (`build` and `rustcpu`); both must pass before this merges.
+
+**Not checked.** The other six repositories use the action at `@main`, so they first run it after the merge.
+
 ### 2026-11-30 — PoCL is a software stand-in: the default device falls back to the CPU backend (Claude Fable 5.2)
 
 **What the maintainer asked for.** Asked whether to re-record PoCL's FFT fixture on the Windows VM (the previous entry but one left it stale), the maintainer answered: "Do not bother with PoCL -- revert to rustcpu if PoCL is the only OpenCL available."
