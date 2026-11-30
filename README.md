@@ -198,7 +198,7 @@ whole Python library layer is ported under `lib::*`:
 
 | Module | Python source | Notes |
 |---|---|---|
-| `operators`, `gradient`, `hsi`, `colormath`, `zcs`, `median`, `mandelbrot` | the thin wrappers | per-depth kernel selection, explicit global sizes, device ping-pong |
+| `operators`, `gradient`, `hsi`, `colormath`, `colorspace`, `zcs`, `median`, `mandelbrot` | the thin wrappers | per-depth kernel selection, explicit global sizes, device ping-pong |
 | `anisodiff` | `anisodiff.py` | `anisodiff_n`, the iterator, and the RGB intensity/saturation variants |
 | `gaussian`, `convolve` | `gaussian.py`, `convolve.py` | default weight ladder from the bundle; arbitrary runtime weights through a Rust port of the `convolve` and `convolvesep` templates |
 | `fft` | `fft.py` | FFTs, batches, windows, power spectra, `analyze_signal`, `spectrogram`, coherence/energy/RMS/SNR |

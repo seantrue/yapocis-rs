@@ -65,7 +65,7 @@ fn hsi2rgb(a: &Args) {
 }
 
 /// Three planar inputs (arguments 0..3) to three planar outputs (3..6).
-fn planar(a: &Args, f: impl Fn([f32; 3]) -> [f32; 3] + Sync) {
+pub(super) fn planar(a: &Args, f: impl Fn([f32; 3]) -> [f32; 3] + Sync) {
     let (x, y, z) = (a.input::<f32>(0), a.input::<f32>(1), a.input::<f32>(2));
     let n = a.global_size();
     let mut out = vec![[0f32; 3]; n];
@@ -80,7 +80,7 @@ fn planar(a: &Args, f: impl Fn([f32; 3]) -> [f32; 3] + Sync) {
 /// output)`. Work item `g` converts the first three channels of pixel `g`
 /// and, when `depth > 3`, copies channel 3 (alpha) through. Other channels
 /// of the output are left as they were.
-fn interleaved(a: &Args, f: impl Fn(&[f32]) -> [f32; 3] + Sync) {
+pub(super) fn interleaved(a: &Args, f: impl Fn(&[f32]) -> [f32; 3] + Sync) {
     let depth = a.int(0) as usize;
     let input = a.input::<f32>(1);
     let mut output = a.output::<f32>(2);

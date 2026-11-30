@@ -17,6 +17,18 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-11-30 — The colour branch brought onto main, and its bundle regenerated (Claude Fable 5.2)
+
+**What the maintainer decided.** Card 20A of the decisions of 2026-11-30, and "start 20A once 114 is merged": the colour branches are merged with what main now holds, the bundle is regenerated, and the two colour pull requests merge, this one first.
+
+**What the AI did.** Merged main into `feat/colorspace-kernels`. Three conflicts:
+
+- `bundle/SOURCE`: both sides had rewritten it. The bundle itself was regenerated from Yapocis3 `32a3c8c` (that repository's colour branch merged with its main after #114) and the note rewritten for it: main's bundle plus the three `colorspace` sources, the interface's manifest entry and its derivation cases. `scripts/check-bundle.sh` against that checkout reports it up to date.
+- `tests/libs.rs`: the imports. The colour tests now open devices through `common::open`, as main's do, so a software stand-in is left out when the CPU backend is compiled in.
+- This file: both sides had added entries at the top. All are kept, main's first.
+
+**Checked.** `cargo fmt --check`, clippy with `-D warnings` (workspace and the Python binding), the hash gates. Tests with the bundle and both sets of changes together: M4 Max (rustcpu, OpenCL, Metal) 99 of 99; the Linux test host (rustcpu, NVIDIA OpenCL, CUDA, one test at a time) 100 of 100.
+
 ### 2026-11-30 — Private project names out of the tracked files (Claude Opus 5.5)
 
 **What the maintainer decided.** Follow-up card 6A: "Replace them in one pull request after #32 to #34 merge", for the lines of this public repository that named private projects.
@@ -108,6 +120,26 @@ Later direction and corrections are credited in the entries below.
 **Defects in the AI's own work.** The first run after the bundle change failed `fft_paths_match_gpu` at 512 samples: the CPU port had not been changed yet (an edit was refused because the file had not been read, and the test run went ahead in the same step). The stale PoCL fixture was found by the test, not foreseen in the plan as more than a question.
 
 **Not done.** Three more `simplex3d` defects the probe showed (Metal and CUDA leave voxels unwritten; OpenCL, and so the CPU port, store x and y transposed relative to the documented volume) are recorded in Yapocis3's `docs/BUGS.md` as B21 to B23. `simplex_matches_gpu` holds the CPU to OpenCL only in 3-D (its comment already said Metal's 3-D output differs; B21 is why), and the CPU port shares OpenCL's layout, so the test does not see them.
+
+### 2026-11-30 — colorspace: HLS, Lab, Luv, YCrCb and the sRGB curve, and the bundle from Yapocis3 41f908d (Claude Fable 5.2)
+
+**What the maintainer asked for.** "Build the yapocis kernels you need on a dev branch", after "Don't use opencv for color Conversion. Use the yapocis wrappers" for software built on yapocis. The Python side is Yapocis3 branch `feat/colorspace-kernels` (its PR #113); this is the Rust side, on a branch of the same name.
+
+**What the AI did.**
+
+- **The bundle** is regenerated from Yapocis3 `41f908d`, a branch commit, not yet on its main. The only changes from `bf9a0b8` are the three `colorspace` sources, the interface's manifest entry and derivation cases, and the manifest's yapocis version (1.1.0 to 1.2.0). `bundle/SOURCE` should move to the merge commit if that PR is merged in a way that drops `41f908d`.
+- **The CPU port** (`yapocis-rt/src/cpu/kernels/colorspace.rs`, ~250 LOC): the 18 kernels in single precision with the OpenCL literals digit for digit. `hsi.rs`'s `planar` and `interleaved` helpers are shared with it (`pub(super)`).
+- **The wrapper** (`yapocis/src/lib/colorspace.rs`, ~100 LOC): `lib::ColorSpace`, mirroring Python's, with one work item per pixel for the image forms.
+- **Tests** (~320 LOC): `cpu_pixels.rs` compares the CPU port with every GPU backend on this machine, forward and inverse, and round-trips it; `libs.rs` checks every backend against the published values of the named colours, round trips, planes against images, the copied fourth channel, and the sRGB curve against the definition in f64.
+- **Parity fixtures:** `colorspace`'s 18 cases recorded on Metal and Apple OpenCL (M4) and on CUDA and NVIDIA OpenCL (RTX 3080), 72 files. `--parity` rewrites every case of a device, so the interface was recorded alone and merged in with a new `scripts/merge-parity-cases.py` (~45 LOC; `CLAUDE.md` says how). No existing fixture was rewritten. The PoCL set (`ocl/cpu`) has no `colorspace` cases.
+
+**Verification.** On the M4 MacBook: fmt, clippy (`ocl,metal,rustcpu`, and the Python binding) and `cargo doc -D warnings` clean; `cargo nextest run --release -p yapocis -p yapocis-rt --features yapocis/rustcpu,yapocis/ocl,yapocis/metal` 95 passed; `yapocis-bundle` 10 passed; `scripts/check-bundle.sh` and `scripts/check-hash-gates.sh` pass; Yapocis3's `test_colorspace.py` passes on rustcpu through a binding built from this branch. On the Linux host (RTX 3080, CUDA and NVIDIA OpenCL): the two new tests and `parity_with_python_outputs` pass; the same run with `rustcpu,ocl,cuda` was 91 passed, 5 failed (below).
+
+**Investigated: the five Linux failures are not this change's.** Two (`vgg16_cpu_matches_gpu_backends`, `xyy2xyz_with_zero_y_is_zero`) were CUDA out-of-memory errors from twelve tests sharing a card other processes were using; both pass run one at a time. Three fail the same way on main (`82e6bcb`) run one at a time: `cpu_filters_match_gpu_backends` (`anisodiff.filterImage3` against CUDA: 0.997 where the CPU gives 0), `fft_paths_match_gpu` (NVIDIA OpenCL, 137 of 2000 values, worst 0.08) and `simplex_matches_gpu` (NVIDIA OpenCL, nearly every value). They are not fixed here and not yet recorded as issues.
+
+**What is not bit-equal.** Lab, Luv and the sRGB curve call each device's own `pow` and `cbrt` (the CPU port: Rust's `powf` and `cbrt`). Replaying Apple OpenCL's fixtures through the CPU port (`YAPOCIS_CPU_REFERENCE=ocl/apple-m4-max`) matches 13 of the 18 `colorspace` cases at the fixtures' 1e-5 tolerance; the five Lab and Luv forward cases differ by up to 0.00011 on a scale of 100. `cpu_pixels.rs` therefore compares them at 2e-4 (Lab) and 4e-4 (Luv), the tolerances Yapocis3's tests use against the float64 formulas.
+
+**Defects in the AI's change, caught by clippy.** `hue_ramp` was written `.max(0.0).min(1.0)`, which clippy's `manual_clamp` rejects; it is kept, with an allowance, because `clamp` would pass a NaN on where OpenCL's `fmin(fmax(x, 0), 1)` gives 0. Two test literals had trailing zeros clippy counts as excess precision. The first clippy run stopped at the first of these and the test run alongside it had already passed, so the second was found only on the rerun.
 
 ### 2026-11-23 — commonkit 0.3 (Claude Opus 5.5)
 
