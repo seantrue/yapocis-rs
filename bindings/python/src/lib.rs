@@ -18,8 +18,8 @@
 //! numbers. A NumPy array plays the part of a device buffer, as on numbax and
 //! as a GPU's buffer bound to the array does: the kernel runs on it in place,
 //! whatever the parameter's role, so a kernel that writes an `in` parameter
-//! (yapocis_external's `label` `first` alias does) leaves the result in the
-//! array for the next call. An array passed twice is one buffer. Read-only
+//! (the `label` `first` alias in the research software's kernel companion
+//! does) leaves the result in the array for the next call. An array passed twice is one buffer. Read-only
 //! arrays are never written; an array the backend cannot use in place (not
 //! 8-byte aligned) is copied in and back.
 

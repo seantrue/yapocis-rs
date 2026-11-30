@@ -1,5 +1,5 @@
 //! `trace_mask`'s stages against the Python package's on a real stroke image
-//! (`YAPOCIS_TRACE_STAGES` names an `.npz` written by impressionist's
+//! (`YAPOCIS_TRACE_STAGES` names an `.npz` written by the research software's
 //! `claude-debug/rustport_trace_stages_probe.py`): segments, polylines,
 //! simplified polylines, rings, regions and the filled raster, each compared
 //! exactly, so a drift is pinned to the first stage that differs.

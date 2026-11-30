@@ -1,7 +1,8 @@
 //! The CPU backend: the bundle's kernels as plain Rust, run on the host.
 //!
-//! This is a fallback for machines with no GPU and no OpenCL driver (not even
-//! a software one such as PoCL). Everything above [`RawDevice`] (argument
+//! This is a fallback for machines with no GPU. An OpenCL driver that only
+//! runs on the CPU, such as PoCL, is passed over for it (see
+//! [`crate::Device::default`]). Everything above [`RawDevice`] (argument
 //! derivation, dispatch sizes, the buffer cache, the library ports) is shared
 //! with the GPU backends; only the bottom layer changes:
 //!

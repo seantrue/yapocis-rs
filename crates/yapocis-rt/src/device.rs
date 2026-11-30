@@ -38,9 +38,10 @@ impl Device {
     /// aliases) and `YAPOCIS_DEVICE` the device by name or index, as in Python.
     /// Without `YAPOCIS_BACKEND` the first backend in [`available_backends`]
     /// that opens a device is used (Metal on macOS, then CUDA, then OpenCL,
-    /// then the CPU fallback). A software renderer (see
+    /// then the CPU fallback). A software stand-in (WARP or PoCL, see
     /// [`RawDevice::is_software_renderer`]) is passed over while a later
-    /// backend opens a device, unless `YAPOCIS_DEVICE` named it.
+    /// backend opens a device, unless `YAPOCIS_DEVICE` named it: a machine
+    /// whose only OpenCL is PoCL gets the CPU backend when it is compiled in.
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> Result<Device> {
         let selector = std::env::var("YAPOCIS_DEVICE")
@@ -98,6 +99,12 @@ impl Device {
 
     pub fn name(&self) -> String {
         self.raw.name()
+    }
+
+    /// Whether this device is a software stand-in for a GPU (WARP or PoCL),
+    /// which [`Device::default`] passes over for a later backend.
+    pub fn is_software_renderer(&self) -> bool {
+        self.raw.is_software_renderer()
     }
 
     /// Compile one interface variant for this device. `source` is the rendered
@@ -221,6 +228,18 @@ pub(crate) fn is_software_renderer_name(name: &str) -> bool {
         .any(|s| name.trim().eq_ignore_ascii_case(s))
 }
 
+/// Whether an OpenCL device's version string is PoCL's ("OpenCL 3.0 PoCL
+/// 7.2 ...", or "OpenCL 1.2 pocl HSTR: ..." from older releases). PoCL runs
+/// OpenCL on the CPU. It counts as a software stand-in, like WARP: the CPU
+/// backend does the same work natively, so [`Device::default`] takes PoCL only
+/// when no other backend opens a device (the maintainer, 2026-11-30: "revert
+/// to rustcpu if PoCL is the only OpenCL available"). Asking for OpenCL by
+/// `YAPOCIS_BACKEND`, or for the device by `YAPOCIS_DEVICE`, still opens it.
+#[allow(dead_code)]
+pub(crate) fn is_pocl_version(version: &str) -> bool {
+    version.to_ascii_lowercase().contains("pocl")
+}
+
 /// The first candidate that opened and isn't `is_software`; else the first
 /// software one; else the last error. Candidates are taken lazily, so nothing
 /// after the first hardware device is opened.
@@ -256,6 +275,20 @@ mod tests {
             "Qualcomm(R) Adreno(TM) X1-85 GPU"
         ));
         assert!(!is_software_renderer_name("cpu"));
+    }
+
+    #[test]
+    fn pocl_is_known_by_its_version() {
+        assert!(is_pocl_version(
+            "OpenCL 3.0 PoCL 7.2  Linux, Release, RELOC, LLVM 22.1.8"
+        ));
+        assert!(is_pocl_version(
+            "OpenCL 1.2 pocl HSTR: pthread-x86_64-pc-linux-gnu-broadwell"
+        ));
+        assert!(!is_pocl_version("OpenCL 3.0 CUDA"));
+        assert!(!is_pocl_version("OpenCL 2.1 (Build 0)"));
+        assert!(!is_pocl_version("OpenCL 1.2 "));
+        assert!(!is_pocl_version(""));
     }
 
     fn soft(name: &&str) -> bool {

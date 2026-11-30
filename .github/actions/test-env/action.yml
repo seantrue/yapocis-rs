@@ -1,6 +1,6 @@
-# One setup for the test suites of plumcraft, plumimpress, yapocis-rs, Yapocis3, yapocis-external,
-# impressionist-rs and Virtual-Impressionist on a GitHub-hosted Ubuntu runner: the same system
-# packages and tools as the Claude Code cloud environment's setup script.
+# One setup for the test suites of plumcraft, yapocis-rs, Yapocis3 and the maintainer's other
+# repositories on a GitHub-hosted Ubuntu runner: the same system packages and tools as the
+# Claude Code cloud environment's setup script.
 #
 #   - uses: seantrue/yapocis-rs/.github/actions/test-env@main
 #     with: { python: "false" }
@@ -20,33 +20,87 @@ runs:
   using: composite
   steps:
     # plumcraft: ALSA headers (cpal) and Mesa's software Vulkan (lavapipe) for the rendering kittests.
-    # yapocis-rs: OpenCL headers (opencl3 links libOpenCL at build time).
-    # impressionist-rs: OpenBLAS (vimp links it).
-    # Python repos: PoCL, a CPU OpenCL device for tests without a GPU.
-    # Cached: Ubuntu's mirrors sometimes take minutes to answer. A restore copies the packages'
-    # files and, asked to, runs their install scripts; the scripts are cached only from a fresh
-    # cache, hence the version bump.
-    - uses: awalsh128/cache-apt-pkgs-action@v1
-      with:
-        packages: pkg-config libasound2-dev mesa-vulkan-drivers libvulkan1 ocl-icd-opencl-dev libopenblas-dev pocl-opencl-icd
-        version: 3
-        execute_install_scripts: true
-
-    # libopenblas.so (what -lopenblas links) is an update-alternatives link made by
-    # libopenblas-pthread-dev's postinst. After a cache restore that postinst fails on a slave
-    # link into cmake/openblas/, a folder the restore doesn't make, so the link is never made.
-    # Make it, and the runtime libopenblas.so.0, where they're missing.
-    - shell: bash
+    # yapocis-rs: OpenCL headers (opencl3 links libOpenCL at build time). No OpenCL driver is
+    # installed: every job runs the CPU backend (rustcpu), and PoCL is not a target (the
+    # maintainer, 2026-11-30: "Do not bother with PoCL").
+    # The research software's Rust engine: OpenBLAS (it links it).
+    #
+    # The packages' .deb files are cached, because Ubuntu's mirrors sometimes take minutes to
+    # answer, and installed from the cache with apt, so every package's install script runs as
+    # usual. The key holds the runner image's version: a new image downloads again.
+    - id: apt
+      shell: bash
+      env:
+        PACKAGES: pkg-config libasound2-dev mesa-vulkan-drivers libvulkan1 ocl-icd-opencl-dev libopenblas-dev
+        VERSION: "4"
       run: |
-        lib=/usr/lib/x86_64-linux-gnu
-        for name in libopenblas.so libopenblas.so.0; do
-          if [ ! -e "$lib/$name" ] && [ -e "$lib/openblas-pthread/$name" ]; then
-            sudo ln -s "$lib/openblas-pthread/$name" "$lib/$name"
-            echo "test-env: linked $lib/$name"
-          fi
+        {
+          echo "packages=$PACKAGES"
+          echo "dir=$HOME/.cache/test-env-apt"
+          echo "key=test-env-apt-v$VERSION-${ImageOS:-linux}-${ImageVersion:-0}-$(printf %s "$PACKAGES" | sha256sum | cut -c1-16)"
+        } >> "$GITHUB_OUTPUT"
+    - id: apt-cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.apt.outputs.dir }}
+        key: ${{ steps.apt.outputs.key }}
+
+    # A download that fails stops the job here, by name, and nothing is saved (BUGS.md B1: the
+    # cache action this replaces saved an empty cache after a 404 and went on, and the job failed
+    # a step later on a missing library). The cache is saved only after every package is
+    # installed and checked.
+    - id: apt-install
+      shell: bash
+      env:
+        PACKAGES: ${{ steps.apt.outputs.packages }}
+        DIR: ${{ steps.apt.outputs.dir }}
+        HIT: ${{ steps.apt-cache.outputs.cache-hit }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        retry() { for try in 1 2 3; do "$@" && return 0; echo "test-env: '$*' failed (try $try)"; sleep $((try * 10)); done; return 1; }
+        from_cache() {
+          local debs=("$DIR"/*.deb)
+          [ ${#debs[@]} -gt 0 ] || return 0   # every package was already on the image
+          # apt orders the installs (one of these upgrades a library that is on the image, which
+          # dpkg alone refuses) and runs each package's install script. The files are named, so
+          # a build newer than the image's package index installs; the folder is also apt's
+          # archive cache, so a build the index does know is taken from it and not fetched again.
+          # The network is used only for a dependency that is neither in the folder nor on the image.
+          sudo apt-get install -y --no-install-recommends -o Dir::Cache::archives="$DIR/" "${debs[@]}"
+          sudo rm -rf "$DIR/partial" "$DIR/lock"
+          sudo chown -R "$(id -u):$(id -g)" "$DIR"
+        }
+        fresh=false
+        if [ "$HIT" != "true" ] || [ ! -e "$DIR/packages.txt" ] || ! from_cache; then
+          [ "$HIT" = "true" ] && echo "test-env: the cached packages did not install; downloading again"
+          sudo rm -rf "$DIR"; mkdir -p "$DIR/partial"
+          retry sudo apt-get update
+          # shellcheck disable=SC2086
+          retry sudo apt-get install -y --no-install-recommends --download-only -o Dir::Cache::archives="$DIR/" $PACKAGES
+          sudo chown -R "$(id -u):$(id -g)" "$DIR"
+          from_cache
+          fresh=true
+        fi
+        missing=""
+        for p in $PACKAGES; do
+          dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" || missing="$missing $p"
         done
-        sudo ldconfig
+        if [ -n "$missing" ]; then
+          echo "::error::test-env: not installed:$missing"
+          exit 1
+        fi
+        # libopenblas.so (what -lopenblas links) and its runtime library are update-alternatives
+        # links made by libopenblas-pthread-dev's install script.
+        lib=/usr/lib/x86_64-linux-gnu
         ls -l "$lib/libopenblas.so" "$lib/libopenblas.so.0"
+        printf '%s\n' $PACKAGES > "$DIR/packages.txt"
+        echo "fresh=$fresh" >> "$GITHUB_OUTPUT"
+    - if: steps.apt-install.outputs.fresh == 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.apt.outputs.dir }}
+        key: ${{ steps.apt.outputs.key }}
 
     - if: inputs.rust == 'true'
       uses: dtolnay/rust-toolchain@stable

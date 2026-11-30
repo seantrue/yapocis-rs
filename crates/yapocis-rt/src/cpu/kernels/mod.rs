@@ -65,7 +65,7 @@ pub type Provider = fn(name: &str, source: &str) -> Result<Vec<(String, Kernel)>
 static REGISTERED: RwLock<Vec<(String, Provider)>> = RwLock::new(Vec::new());
 
 /// Add the ports of interface `name` from another crate's bundle (a second
-/// bundle such as impressionist-rs's yapocis_external). A registered name is
+/// bundle such as an embedding project's). A registered name is
 /// looked up before this crate's own, and registering it again replaces it.
 pub fn register(name: &str, provider: Provider) {
     let mut registered = REGISTERED.write().unwrap_or_else(|e| e.into_inner());
