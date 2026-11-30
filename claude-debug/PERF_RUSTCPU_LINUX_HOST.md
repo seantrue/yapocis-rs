@@ -1,21 +1,21 @@
 ---
-title: "rustcpu vs numbax on yellowfin"
+title: "rustcpu vs numbax on the Linux test host"
 date: 2026-11-08
 ---
 
 # Summary
 
-**After the three fixes below (branch `rustcpu-perf`, not yet committed), rustcpu on yellowfin is 2.57× numbax with all 80 threads (1.38× before) and 0.74× on one thread (0.56× before).** The fixes made rustcpu itself 1.86× faster on 80 threads and 1.32× faster on one thread (geometric means). See "After the fixes" at the end; the sections before it describe the first run.
+**After the three fixes below (branch `rustcpu-perf`, not yet committed), rustcpu on the Linux test host is 2.57× numbax with all 80 threads (1.38× before) and 0.74× on one thread (0.56× before).** The fixes made rustcpu itself 1.86× faster on 80 threads and 1.32× faster on one thread (geometric means). See "After the fixes" at the end; the sections before it describe the first run.
 
-The benchmark from `PERF_NUMBAX_VS_CPU.md` (13 yapocis library operations, the same shapes and parameters on both sides) was repeated on yellowfin, a dual Xeon E5-2698 v4. rustcpu was the merged yapocis-rs `abdd32b`.
+The benchmark from `PERF_NUMBAX_VS_CPU.md` (13 yapocis library operations, the same shapes and parameters on both sides) was repeated on the Linux test host, a dual Xeon E5-2698 v4. rustcpu was the merged yapocis-rs `abdd32b`.
 
 | Comparison | rustcpu vs numbax, 1 thread | rustcpu vs numbax, all threads |
 |---|---:|---:|
-| yellowfin (80 threads) | 0.56× | 1.38× |
+| Linux test host (80 threads) | 0.56× | 1.38× |
 | M4 Max (14 threads) | 0.82× | 2.77× |
 
 - **rustcpu still wins overall with every thread in use, by less than on the M4.** Its biggest leads are where numbax drops to NumPy (mandelbrot 52×, FFT 5.8×) or runs a serial Numba loop (hsi 4.8×, gradient 1.9×, zcs 1.9×, anisodiff 1.7×).
-- **numbax wins its own parallel Numba kernels on yellowfin:** simplex2d (rustcpu 0.60×) and simplex3d (0.83×). median3x3 and gaussian are close. Numba's `prange` reaches 23–31× on 80 threads; rustcpu reaches 10–24× on the same cases.
+- **numbax wins its own parallel Numba kernels on the Linux test host:** simplex2d (rustcpu 0.60×) and simplex3d (0.83×). median3x3 and gaussian are close. Numba's `prange` reaches 23–31× on 80 threads; rustcpu reaches 10–24× on the same cases.
 - **rustcpu's small memory-bound kernels are much slower than numbax's on this CPU:** add (0.13×), colormath (0.25×) and the histogram (0.21×), even with all threads.
 - **On one thread the per-thread gap is wider than on the M4.** For example, add takes 11.8 ms here against 2.44 ms on the M4, and the histogram 8.1 ms against 1.0 ms. That is more than the clock difference explains (2.2 GHz Broadwell against the M4's performance cores).
 
@@ -23,14 +23,14 @@ The benchmark from `PERF_NUMBAX_VS_CPU.md` (13 yapocis library operations, the s
 
 | Item | Value |
 |---|---|
-| Machine | yellowfin: 2 × Xeon E5-2698 v4 (20 cores, 40 threads each; 80 threads), 2.2 GHz, Linux |
+| Machine | the Linux test host: 2 × Xeon E5-2698 v4 (20 cores, 40 threads each; 80 threads), 2.2 GHz, Linux |
 | Load | Load average 3.0 before, 3.6 after; the production render workers rust-1 and rust-2 were running |
-| numbax | Yapocis3 checkout on yellowfin (`29f8403` plus an unrelated uncommitted CUDA template change), Python 3.13.7, NumPy 2.3.3, Numba 0.62.1 |
+| numbax | Yapocis3 checkout on the Linux test host (`29f8403` plus an unrelated uncommitted CUDA template change), Python 3.13.7, NumPy 2.3.3, Numba 0.62.1 |
 | rustcpu | yapocis-rs `abdd32b` (merged PR #16), in a separate worktree, `--release`, rayon |
 | Timing | 2 warm-up calls, then 5 to 30 timed calls within 2 s, the median call; each configuration run 3 times (interleaved) and the median of the three taken |
 | Threads | numbax `NUMBA_NUM_THREADS` 1 or 80 (default); rustcpu `RAYON_NUM_THREADS` 1 or 80 (default) |
 
-# yellowfin
+# The Linux test host
 
 Milliseconds per call, lower is better. The last two columns are numbax time divided by rustcpu time: above 1× means rustcpu is faster.
 
@@ -76,7 +76,7 @@ The same benchmark on the M4 Max, earlier on 2026-11-08 (`PERF_NUMBAX_VS_CPU.md`
 
 The single-thread columns compare rustcpu's own speed on the two machines. The speedup columns are 1-thread time divided by all-threads time.
 
-| Case | rustcpu M4, 1 thread (ms) | rustcpu yellowfin, 1 thread (ms) | rustcpu speedup M4, 14 threads | rustcpu speedup yellowfin, 80 threads | numbax speedup yellowfin, 80 threads |
+| Case | rustcpu M4, 1 thread (ms) | rustcpu Linux host, 1 thread (ms) | rustcpu speedup M4, 14 threads | rustcpu speedup Linux host, 80 threads | numbax speedup Linux host, 80 threads |
 |------------------------------------|-----------:|-----------:|-----------:|-----------:|-----------:|
 | operators.add 1024² | 2.44 | 11.8 | 4.5× | 3.7× | 1.0× |
 | gaussian.gauss_image 1024², scale 2 | 23.5 | 108.0 | 8.2× | 10.4× | 12.4× |
@@ -104,11 +104,11 @@ The single-thread columns compare rustcpu's own speed on the two machines. The s
 2. **No host copies on the CPU backend.** Let `Program::call` hand host arrays to the kernels directly instead of uploading and downloading them. This is a larger change to the shared call path, and it raises the parallel ceiling of every kernel.
 3. **A parallel histogram** from per-thread partial histograms added in a fixed order. The counts are integers, so the result stays exact.
 
-All three were then made at the maintainer's request ("do all three fixes and rerun the affected code on yellowfin"); see below.
+All three were then made at the maintainer's request ("do all three fixes and rerun the affected code on [the Linux test host]"); see below.
 
 # Reproducing
 
-The scripts are in `claude-debug/` (`perf_numbax_vs_cpu.py`, `perf_numbax_vs_cpu_rs/`, `perf_yellowfin_run.sh`, `perf_numbax_vs_cpu_table.py`). On yellowfin they ran from a detached worktree of `~/workspace/yapocis-rs` at `~/workspace/yapocis-rs-perf` (`origin/main`, `abdd32b`), building into the clone's existing `target`. The raw JSON is in `claude-debug/perf_yellowfin/`.
+The scripts are in `claude-debug/` (`perf_numbax_vs_cpu.py`, `perf_numbax_vs_cpu_rs/`, `perf_<host>_run.sh`, `perf_numbax_vs_cpu_table.py`). On the Linux test host they ran from a detached worktree of `~/workspace/yapocis-rs` at `~/workspace/yapocis-rs-perf` (`origin/main`, `abdd32b`), building into the clone's existing `target`. The raw JSON is in `claude-debug/perf_<host>/` (`<host>` is the Linux test host's name; these scratch files are not tracked).
 
 # After the fixes
 
@@ -129,7 +129,7 @@ The scripts are in `claude-debug/` (`perf_numbax_vs_cpu.py`, `perf_numbax_vs_cpu
 - impressionist-rs yapocis-external against this runtime: 47 passed.
 - Clippy is clean, including the bindings.
 
-## rustcpu before and after, on yellowfin
+## rustcpu before and after, on the Linux test host
 
 rustcpu rerun alone, three runs of each configuration. Load average 1.6 before and 4.4 after; most of that is the benchmark itself.
 

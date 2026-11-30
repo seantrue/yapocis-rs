@@ -10,7 +10,7 @@ Rust runtime for the [yapocis](https://github.com/seantrue/Yapocis3) GPU kernels
 - `crates/yapocis-rt`: devices, buffers, compilation cache, launches, the per-device buffer cache; features `ocl`, `metal`, `cuda`, `rustcpu` (Rust ports of the OpenCL kernels in `src/cpu/kernels/`, one module per interface, one function per kernel symbol).
 - `crates/yapocis`: generated typed API (`build.rs` calls `yapocis_bundle::codegen` on the manifest), library ports under `lib::*` (each cites the Python file it mirrors), examples.
 - `bindings/python`: PyO3 module `yapocis_rs` (outside the workspace; build with maturin), Yapocis3's `rustcpu` backend. Install into a venv with `uv pip install --no-deps` so NumPy is not replaced.
-- `crates/npexact`: bit-exact numpy host numerics (random, reduce, simd_math, hist, elementwise, extrema, order, fft), tested against per-host fixtures in `crates/npexact/fixtures/host/<host slug>/` (an M4 Max and yellowfin's Xeon; record yellowfin's from a temporary directory with only numpy: `host_fixtures.py` needs nothing else); no GPU.
+- `crates/npexact`: bit-exact numpy host numerics (random, reduce, simd_math, hist, elementwise, extrema, order, fft), tested against per-host fixtures in `crates/npexact/fixtures/host/<host slug>/` (an M4 Max and the Linux test host's Xeon; record the Linux test host's from a temporary directory with only numpy: `host_fixtures.py` needs nothing else); no GPU.
 
 ## Commands
 
