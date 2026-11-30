@@ -63,9 +63,13 @@ runs:
           local debs=("$DIR"/*.deb)
           [ ${#debs[@]} -gt 0 ] || return 0   # every package was already on the image
           # apt orders the installs (one of these upgrades a library that is on the image, which
-          # dpkg alone refuses) and runs each package's install script. Given files, it needs the
-          # network only for a dependency that is neither in the folder nor on the image.
-          sudo apt-get install -y --no-install-recommends "${debs[@]}"
+          # dpkg alone refuses) and runs each package's install script. The files are named, so
+          # a build newer than the image's package index installs; the folder is also apt's
+          # archive cache, so a build the index does know is taken from it and not fetched again.
+          # The network is used only for a dependency that is neither in the folder nor on the image.
+          sudo apt-get install -y --no-install-recommends -o Dir::Cache::archives="$DIR/" "${debs[@]}"
+          sudo rm -rf "$DIR/partial" "$DIR/lock"
+          sudo chown -R "$(id -u):$(id -g)" "$DIR"
         }
         fresh=false
         if [ "$HIT" != "true" ] || [ ! -e "$DIR/packages.txt" ] || ! from_cache; then
@@ -74,7 +78,6 @@ runs:
           retry sudo apt-get update
           # shellcheck disable=SC2086
           retry sudo apt-get install -y --no-install-recommends --download-only -o Dir::Cache::archives="$DIR/" $PACKAGES
-          sudo rm -rf "$DIR/partial" "$DIR/lock"
           sudo chown -R "$(id -u):$(id -g)" "$DIR"
           from_cache
           fresh=true

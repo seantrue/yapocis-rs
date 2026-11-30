@@ -29,11 +29,13 @@ Later direction and corrections are credited in the entries below.
 
 **What the first CI run showed.** The cause of B1: the runner image's package index was stale. After `apt-get update` the same package resolves to a newer build (`…ubuntu1.2`, where the 404 was for `…ubuntu1.1`) and all 13 files download. The old cache action did not refresh the index.
 
-**Two defects in the AI's own work, each caught by a CI run.** The first version installed the downloaded files with `apt-get install --no-download <files>`. apt copies local files through its fetch step, which `--no-download` forbids, so both jobs failed with "Unable to fetch some archives". The second used `dpkg -i`, which cannot order an upgrade: one downloaded package replaces a library already on the image and "breaks" the older build of its sibling, so dpkg refused it. The install is now `apt-get install <files>` without `--no-download`: apt orders it, and uses the network only for a dependency that is in neither the folder nor the image.
+**Defects in the AI's own work, each caught by a CI run.** The first version installed the downloaded files with `apt-get install --no-download <files>`. apt copies local files through its fetch step, which `--no-download` forbids, so both jobs failed with "Unable to fetch some archives". The second used `dpkg -i`, which cannot order an upgrade: one downloaded package replaces a library already on the image and "breaks" the older build of its sibling, so dpkg refused it. The install is now `apt-get install <files>` without `--no-download`: apt orders it, and uses the network only for a dependency that is in neither the folder nor the image.
+
+**A third, found by re-running the green run to exercise a cache hit.** The cache was restored and the job passed, but apt fetched 10 of the 13 packages from the mirror again: for a build its index knows, it preferred the mirror to the named file. The folder is now also given to apt as its archive cache (`Dir::Cache::archives`), so those are taken from it.
 
 **Checked.** The action's YAML parses and its script passes `bash -n`. The real check is this pull request's own CI, which runs the action from the branch in two jobs (`build` and `rustcpu`); both must pass before this merges.
 
-**Not checked.** The other six repositories use the action at `@main`, so they first run it after the merge. A cache hit is first exercised by the second run on a ref.
+**Not checked.** The other six repositories use the action at `@main`, so they first run it after the merge.
 
 ### 2026-11-30 — PoCL is a software stand-in: the default device falls back to the CPU backend (Claude Fable 5.2)
 
