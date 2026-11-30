@@ -17,6 +17,25 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-11-30 — PoCL is a software stand-in: the default device falls back to the CPU backend (Claude Fable 5.2)
+
+**What the maintainer asked for.** Asked whether to re-record PoCL's FFT fixture on the Windows VM (the previous entry but one left it stale), the maintainer answered: "Do not bother with PoCL -- revert to rustcpu if PoCL is the only OpenCL available."
+
+**How the AI read it.** Two things: PoCL's fixtures are not re-recorded again, and a machine whose only OpenCL is PoCL should get the CPU backend. The library already had that pass-over for Windows' software renderer (WARP), so PoCL joins it. One part is the AI's interpretation and not the maintainer's words: asking for OpenCL by `YAPOCIS_BACKEND`, or for the device by `YAPOCIS_DEVICE`, still opens PoCL, as it does WARP.
+
+**What the AI did.**
+- `yapocis-rt` (~100 LOC with tests): `is_pocl_version` recognises PoCL by the driver's version string ("OpenCL 3.0 PoCL 7.2 ...", "OpenCL 1.2 pocl HSTR: ..."); its device names vary ("cpu", "pthread-<the CPU's name>"), so names are not used. `OclDevice::open` marks WARP and PoCL devices; `preferred_device` never prefers one while another device exists (a vendor's CPU runtime now wins over PoCL); `Device::default` passes one over for a later backend. `Device::is_software_renderer()` is public.
+- Tests (~70 LOC, 25 removed): every test file opens devices through `tests/common`'s `open`, which leaves a stand-in out when the CPU backend is compiled in; four files had their own copies of that loop. Unit tests for the choice, and one test that runs where PoCL is installed and checks the real driver's strings reach the flag.
+- Words: the README, `CLAUDE.md`, `bundle/SOURCE` and the two stale-fixture comments no longer say PoCL's fixtures will be re-recorded.
+
+**Checked.** M4 Max (`rustcpu`, `ocl`, `metal`): 97 passed, 0 failed; clippy `-D warnings` under three feature sets and for `bindings/python`; fmt clean. Linux test host, where PoCL sits beside NVIDIA's driver and Intel's CPU runtime: `rustcpu`, `ocl`, `cuda`, one test at a time: 98 passed, 0 failed, the PoCL test among them (the driver's version string marks its device, and OpenCL's default there stays the NVIDIA card).
+
+**Defect in the AI's own work.** One `use` was left unused after the test helpers moved; clippy caught it.
+
+**Not checked.** A machine whose only OpenCL is PoCL. The Windows VM was not used.
+
+**Left as it is.** PoCL's fixtures are still what the CPU backend's parity tests replay, with two of them now permanently stale and skipped. A reference for the CPU backend that does not come from PoCL is a question for the maintainer.
+
 ### 2026-11-30 — The Linux test host's name out of the tracked files; BUGS.md started (Claude Fable 5.2)
 
 **What the maintainer asked for.** Two decisions from the same set. On the host's name in this public repository's files: "Replace the name in the tracked files in one pull request (the git history keeps the old text)" (the option chosen). On the CI set-up step that kept an empty package cache: "Record it as a bug on the Rust library, where the step lives" (the option chosen).

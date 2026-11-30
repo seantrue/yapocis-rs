@@ -22,7 +22,7 @@ fn devices() -> Option<(Device, Vec<Device>)> {
     let refs: Vec<Device> = backends
         .into_iter()
         .filter(|b| matches!(b, Backend::Ocl | Backend::Metal))
-        .filter_map(|b| Device::open(b, None).ok())
+        .filter_map(common::open)
         .collect();
     if refs.is_empty() {
         eprintln!("skipping: no OpenCL or Metal device to compare with");

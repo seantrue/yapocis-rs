@@ -35,7 +35,7 @@ cargo test --release --features yapocis/cuda,yapocis/ocl
 
 - `crates/yapocis/bundle/SOURCE` names the Yapocis3 ref the bundle came from; CI's drift job installs it and runs `scripts/check-bundle.sh`.
 - To change a kernel, change it in Yapocis3, then regenerate here from that commit and update `SOURCE`.
-- The CPU backend has no Python recorder: its tests replay `ocl/cpu` (PoCL, recorded on the Windows VM) or `YAPOCIS_CPU_REFERENCE`. Its ports follow the OpenCL text, quirks included; a kernel change in Yapocis3 needs the matching port change in `yapocis-rt/src/cpu/kernels/`.
+- The CPU backend has no Python recorder: its tests replay `ocl/cpu` (PoCL, recorded on the Windows VM) or `YAPOCIS_CPU_REFERENCE`. PoCL is not a target (the maintainer, 2026-11-30: "Do not bother with PoCL -- revert to rustcpu if PoCL is the only OpenCL available"): its fixtures are not re-recorded (a stale one is skipped by its SHA-256), `Device::default` passes PoCL over for the CPU backend, and the tests skip it when the CPU backend is compiled in. Its ports follow the OpenCL text, quirks included; a kernel change in Yapocis3 needs the matching port change in `yapocis-rt/src/cpu/kernels/`.
 - Parity fixtures are recorded per device under `bundle/parity/<backend>/<device>/` and `bundle/parity/lib/<backend>/<device>/`. Record them on the machine that has the device (`--parity`, `--parity-lib`); tests compare only against fixtures from their own device.
 
 ## Constraints

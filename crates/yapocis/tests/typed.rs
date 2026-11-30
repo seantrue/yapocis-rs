@@ -6,19 +6,12 @@ use yapocis::interfaces::gradient::Gradient;
 use yapocis::interfaces::hsi::Hsi;
 use yapocis::interfaces::mandelbrot::Mandelbrot;
 use yapocis::interfaces::operators::Operators;
-use yapocis::{available_backends, Backend, Device};
+use yapocis::Device;
+
+mod common;
 
 fn devices() -> Vec<Device> {
-    available_backends()
-        .into_iter()
-        .filter_map(|b: Backend| match Device::open(b, None) {
-            Ok(d) => Some(d),
-            Err(e) => {
-                eprintln!("skipping {b:?}: {e}");
-                None
-            }
-        })
-        .collect()
+    common::devices()
 }
 
 #[test]

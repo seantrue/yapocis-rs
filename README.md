@@ -41,12 +41,17 @@ pinned to the CUDA 12.x bindings so Pascal cards still work.
 
 ## The CPU backend (`rustcpu`)
 
-The `rustcpu` feature adds a fallback for machines with no GPU and no OpenCL
-driver (not even a software one such as PoCL): every bundled kernel ported to
+The `rustcpu` feature adds a fallback for machines with no GPU (an OpenCL
+driver that only runs on the CPU, such as PoCL, is not needed and is passed
+over): every bundled kernel ported to
 plain Rust, under `yapocis-rt/src/cpu/kernels/`, one module per interface and
 one function per OpenCL kernel, with the same arguments in the same order.
 Without `YAPOCIS_BACKEND`, it is chosen only when no GPU backend opens a
-device; `YAPOCIS_BACKEND=rustcpu` selects it explicitly.
+device; `YAPOCIS_BACKEND=rustcpu` selects it explicitly. A software stand-in
+for a GPU does not count as one: where the only OpenCL device is PoCL (OpenCL
+on the CPU) or Windows' "Microsoft Basic Render Driver", the CPU backend is
+chosen, and the stand-in is used only when asked for (`YAPOCIS_BACKEND=ocl`
+or `YAPOCIS_DEVICE`) or when the CPU backend is not compiled in.
 
 - The ports follow the OpenCL sources, quirks included, not the numbax
   kernels (which pad and guard differently); the parity fixtures and library
@@ -130,8 +135,9 @@ skips with a message when there are none.
 The CPU backend has no Python recorder, so it replays the fixtures recorded on
 a CPU OpenCL device, PoCL's (`ocl/cpu`), or the set `YAPOCIS_CPU_REFERENCE`
 names (e.g. `ocl/apple-m4-max`). A fixture known to predate a kernel change is
-listed, with its SHA-256, in `STALE_CPU_FIXTURES` in `tests/parity.rs` and
-skipped until it is re-recorded. The `tests/cpu_*.rs` tests compare the CPU
+listed, with its SHA-256, in `STALE_CPU_FIXTURES` in `tests/parity.rs` (or
+beside the test that reads it) and skipped; PoCL's fixtures are no longer
+re-recorded, so those entries stay. The `tests/cpu_*.rs` tests compare the CPU
 backend with OpenCL and Metal on the same machine for kernels the fixtures do
 not cover, and skip when neither is built.
 
