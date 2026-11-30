@@ -24,6 +24,7 @@ pub mod anisodiff;
 pub mod audio;
 pub mod cnn;
 pub mod colormath;
+pub mod colorspace;
 pub mod convolve;
 pub mod demo;
 pub mod fft;
@@ -88,6 +89,7 @@ pub fn for_interface(id: &str, source: &str) -> Result<Vec<(String, Kernel)>, St
         "audio" => table(audio::KERNELS),
         "cnn" => table(cnn::KERNELS),
         "colormath" => table(colormath::KERNELS),
+        "colorspace" => table(colorspace::KERNELS),
         "convolve" | "convolves" => convolve::one_dimensional(source)?,
         "convolvesep" => convolve::separable(source)?,
         "demo" => table(demo::KERNELS),

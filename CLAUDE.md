@@ -37,6 +37,7 @@ cargo test --release --features yapocis/cuda,yapocis/ocl
 - To change a kernel, change it in Yapocis3, then regenerate here from that commit and update `SOURCE`.
 - The CPU backend has no Python recorder: its tests replay `ocl/cpu` (PoCL, recorded on the Windows VM) or `YAPOCIS_CPU_REFERENCE`. Its ports follow the OpenCL text, quirks included; a kernel change in Yapocis3 needs the matching port change in `yapocis-rt/src/cpu/kernels/`.
 - Parity fixtures are recorded per device under `bundle/parity/<backend>/<device>/` and `bundle/parity/lib/<backend>/<device>/`. Record them on the machine that has the device (`--parity`, `--parity-lib`); tests compare only against fixtures from their own device.
+- `--parity` rewrites every case of a device. To add one interface's cases and leave the rest, record it alone into a scratch directory (`yapocis-tools bundle --out SCRATCH --parity metal,ocl colorspace`) and merge with `scripts/merge-parity-cases.py SCRATCH crates/yapocis/bundle colorspace`.
 
 ## Constraints
 

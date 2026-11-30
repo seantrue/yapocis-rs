@@ -162,6 +162,322 @@
    "global_size": 1920
   },
   {
+   "interface": "colorspace",
+   "kernel": "rgb2hls",
+   "file": "colorspace.rgb2hls.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "hls2rgb",
+   "file": "colorspace.hls2rgb.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "rgb2lab",
+   "file": "colorspace.rgb2lab.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "lab2rgb",
+   "file": "colorspace.lab2rgb.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "rgb2luv",
+   "file": "colorspace.rgb2luv.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "luv2rgb",
+   "file": "colorspace.luv2rgb.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "rgb2ycrcb",
+   "file": "colorspace.rgb2ycrcb.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "ycrcb2rgb",
+   "file": "colorspace.ycrcb2rgb.npz",
+   "args": [
+    {
+     "array": "in_0"
+    },
+    {
+     "array": "in_1"
+    },
+    {
+     "array": "in_2"
+    }
+   ],
+   "outputs": [
+    "out_0",
+    "out_1",
+    "out_2"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "rgb2hls3",
+   "file": "colorspace.rgb2hls3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "hls2rgb3",
+   "file": "colorspace.hls2rgb3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "rgb2lab3",
+   "file": "colorspace.rgb2lab3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "lab2rgb3",
+   "file": "colorspace.lab2rgb3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "rgb2luv3",
+   "file": "colorspace.rgb2luv3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "luv2rgb3",
+   "file": "colorspace.luv2rgb3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "rgb2ycrcb3",
+   "file": "colorspace.rgb2ycrcb3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "ycrcb2rgb3",
+   "file": "colorspace.ycrcb2rgb3.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": 1920
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "srgb_decode",
+   "file": "colorspace.srgb_decode.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": null
+  },
+  {
+   "interface": "colorspace",
+   "kernel": "srgb_encode",
+   "file": "colorspace.srgb_encode.npz",
+   "args": [
+    {
+     "array": "in_0"
+    }
+   ],
+   "outputs": [
+    "out_0"
+   ],
+   "global_size": null
+  },
+  {
    "interface": "convolve.box3",
    "kernel": "box3",
    "file": "convolve.box3.box3.npz",
