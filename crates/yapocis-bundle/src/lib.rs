@@ -28,7 +28,7 @@ pub mod dispatch;
 pub mod launch;
 pub mod manifest;
 
-pub use derive::{derive_args, ArgShape, DeriveError, KernelArg, ScalarValue};
+pub use derive::{derive_args, element_shapes, ArgShape, DeriveError, KernelArg, ScalarValue};
 pub use dispatch::{dispatch_global_size, DispatchError};
 pub use launch::{cuda_grid_block, default_global_size, metal_grid_tgs, Backend, Launch};
 pub use manifest::{

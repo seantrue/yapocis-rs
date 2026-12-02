@@ -139,6 +139,7 @@ fn dim(name: &str, d: Dim) -> ParamEntry {
         dim: Some(d),
         of: Some(name.into()),
         derived: true,
+        lanes: 1,
     }
 }
 
@@ -152,6 +153,7 @@ fn buffer(name: &str, role: Role) -> ParamEntry {
         dim: None,
         of: None,
         derived: false,
+        lanes: 1,
     }
 }
 
@@ -165,6 +167,7 @@ fn out_like(of: &str) -> ParamEntry {
         dim: None,
         of: Some(of.into()),
         derived: true,
+        lanes: 1,
     }
 }
 
@@ -178,6 +181,7 @@ fn int_scalar(name: &str) -> ParamEntry {
         dim: None,
         of: None,
         derived: false,
+        lanes: 1,
     }
 }
 
