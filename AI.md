@@ -17,6 +17,20 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-02 — float2 and float4 parameters: the bundle's `lanes`, measured per vector (Claude Opus 5.5)
+
+Yapocis3's B24 (its PR #121) makes `float2`/`float4` interface parameters work: `(..., 2)`/`(..., 4)` float32 arrays, one vector per kernel element, with sizes, `out_like` shapes and dispatch counting vectors. Its first version had the bundle refuse such parameters, because this crate would size them in floats. The maintainer: "Either yapocis-rs works or we have to back out the vector change", and, while it was being done, "yapocis-rs must move to keep comparable performance with yapocis".
+
+**What the AI did (~70 LOC, plus a test and its fixture):**
+- `ParamEntry.lanes` (`yapocis-bundle`): read as 1 when absent and left out when 1, so every existing bundle, the vendored one included, is unchanged; `schema_version` stays 1.
+- `derive::element_shapes`: a vector argument's shape without its last axis (checked against the lane count, else `DeriveError::Lanes`). `Program::call` measures arguments through it, so dimension parameters, `dispatch_size` and the default global size count vectors; `derive_args` gives a vector `out_like` its lane axis back. It works in place and returns at once for a kernel without vector parameters.
+- `tests/vectors.rs` with `tests/data/vectest`, Yapocis3's own bundle of its B24 test interface (`yapocis-tools bundle --project-only`), so the two agree on `lanes`: CPU ports registered through `cpu::kernels::register`; float4 → float and float2 → float2 kernels on every backend present; a wrong last axis is refused. It fails without the change (Metal's `lane_sum` returned shape `[1, 4]` for `[1]`).
+
+**Checked:**
+- M4 Max: fmt, clippy (workspace, `rustcpu,ocl,metal`, `-D warnings`), the Python bindings' clippy, hash gates; `yapocis-bundle` 10, `yapocis-rt` (release, Metal + OpenCL + CPU) 23, `yapocis` (release, `rustcpu,metal,ocl`) 78 passed. Yapocis3's bundle from the B24 branch leaves `scripts/check-bundle.sh` "up to date".
+- The Linux test host: `tests/vectors.rs` with `cuda,ocl,rustcpu` on an RTX 3080, an RTX 3060 and a Tesla P40 (each card's CUDA and OpenCL, or the host's CPU OpenCL beside the P40): passed.
+- Call overhead (`demo.sum` on 16 floats, best of 5 × 20,000 calls, the two builds alternated three times): CPU 0.45–0.47 µs either way; Metal 93.7–101.4 µs and OpenCL 402–418 µs with the two builds overlapping. A first, unalternated run showed the branch 7–18 µs slower on the GPU backends; alternating showed that was run-to-run variation. Script: `claude-debug/vector_params_call_overhead.rs` (untracked).
+
 ### 2026-12-02 — The graphics fix brought onto main; the bundle from Yapocis3 00db57b (Claude Opus 5.5)
 
 The maintainer asked to merge Yapocis3 #112, this repository's #29 and impressionist #89 together. After Yapocis3 #113 and #112 landed (`00db57b`), main was merged into this branch. The kernel sources merged without conflict (graphics from this branch, colorspace from main); only `bundle/SOURCE` and AI.md conflicted. `SOURCE` takes main's text (the test host unnamed) with `ref` at `00db57b`. `scripts/check-bundle.sh`, rendering with Yapocis3 at `00db57b`, reports the merged bundle up to date.

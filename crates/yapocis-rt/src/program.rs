@@ -9,8 +9,8 @@ use crate::raw::{RawArg, RawEvent, RawProgram};
 use std::collections::HashMap;
 use std::sync::Arc;
 use yapocis_bundle::{
-    derive_args, dispatch_global_size, ArgShape, Backend, DType, InterfaceEntry, KernelArg,
-    KernelEntry, Role, ScalarValue,
+    derive_args, dispatch_global_size, element_shapes, ArgShape, Backend, DType, InterfaceEntry,
+    KernelArg, KernelEntry, Role, ScalarValue,
 };
 
 /// A read-only host array for a call: contiguous row-major bytes plus shape and dtype.
@@ -299,6 +299,8 @@ impl Program {
         let kernel = self.kernel(name)?;
         let backend = self.device.backend();
         let shapes: Vec<ArgShape> = args.iter().map(CallArg::arg_shape).collect();
+        // float2/float4 arguments are measured per vector (B24)
+        let shapes = element_shapes(kernel, shapes)?;
         let derived = derive_args(kernel, &shapes)?;
 
         // Check dtypes of array arguments against the parameters.

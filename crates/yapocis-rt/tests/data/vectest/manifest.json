@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "yapocis_version": "1.2.0",
+  "backends": [
+    "ocl",
+    "metal",
+    "cuda"
+  ],
+  "interfaces": [
+    {
+      "name": "vectest_b24",
+      "variant": "default",
+      "id": "vectest_b24",
+      "interface_text": "interface vectest_b24 {\n    kernel lane_sum(in float4 v, out_like float v, sizeof v);\n    kernel scale2(in float2 v, out_like v, float s, sizeof v);\n};\n",
+      "kernels": [
+        {
+          "name": "lane_sum",
+          "symbol": "lane_sum",
+          "params": [
+            {
+              "name": "v",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float4",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false,
+              "lanes": 4
+            },
+            {
+              "name": "out_like_v",
+              "kind": "out_like",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": null,
+              "dim": null,
+              "of": "v",
+              "derived": true
+            },
+            {
+              "name": "v",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "sizeof",
+              "of": "v",
+              "derived": true
+            }
+          ],
+          "user_args": [
+            "v"
+          ],
+          "returns": [
+            "out_like_v"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": true
+          },
+          "traits": {}
+        },
+        {
+          "name": "scale2",
+          "symbol": "scale2",
+          "params": [
+            {
+              "name": "v",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float2",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false,
+              "lanes": 2
+            },
+            {
+              "name": "out_like_v",
+              "kind": "out_like",
+              "dtype": "float32",
+              "ctype": "float2",
+              "role": null,
+              "dim": null,
+              "of": "v",
+              "derived": true,
+              "lanes": 2
+            },
+            {
+              "name": "s",
+              "kind": "scalar",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": null,
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "v",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "sizeof",
+              "of": "v",
+              "derived": true
+            }
+          ],
+          "user_args": [
+            "v",
+            "s"
+          ],
+          "returns": [
+            "out_like_v"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": true
+          },
+          "traits": {}
+        }
+      ],
+      "sources": {
+        "ocl": {
+          "path": "ocl/vectest_b24.cl",
+          "sha256": "ec4b752cd0eb44ad59e0f69712671187965eed40becde2457b8c55af40ece134",
+          "build_options": [
+            "-w",
+            "-cl-fast-relaxed-math",
+            "-cl-mad-enable",
+            "-cl-no-signed-zeros",
+            "-cl-finite-math-only"
+          ]
+        },
+        "metal": {
+          "path": "metal/vectest_b24.metal",
+          "sha256": "993f16984c4a34473fac164933ffb231f5dac034a1a721722876033f72e74cbe",
+          "build_options": []
+        },
+        "cuda": {
+          "path": "cuda/vectest_b24.cu",
+          "sha256": "9e577d79c2dba256654c1334a8a6e2e7b5a397a2f9f36038c404253ad6bfce43",
+          "build_options": [
+            "--use_fast_math",
+            "--diag-suppress=177",
+            "--diag-suppress=68",
+            "--diag-suppress=550"
+          ]
+        }
+      },
+      "context": {}
+    }
+  ]
+}

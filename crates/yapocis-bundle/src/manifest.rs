@@ -138,6 +138,19 @@ pub struct ParamEntry {
     pub of: Option<String>,
     #[serde(default)]
     pub derived: bool,
+    /// Floats per element: 2 for a `float2` and 4 for a `float4` array (B24), else 1. The array
+    /// is `(..., lanes)` float32 on the host; sizes and dispatch count vectors, so its last axis
+    /// is left out wherever it is measured (`derive::element_shapes`). Absent when 1.
+    #[serde(default = "one_lane", skip_serializing_if = "is_one_lane")]
+    pub lanes: usize,
+}
+
+fn one_lane() -> usize {
+    1
+}
+
+fn is_one_lane(lanes: &usize) -> bool {
+    *lanes == 1
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

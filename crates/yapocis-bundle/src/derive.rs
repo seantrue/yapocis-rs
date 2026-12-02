@@ -101,6 +101,45 @@ pub enum DeriveError {
     },
     #[error("parameter {param:?} is derived from unknown parameter {of:?}")]
     UnknownSource { param: String, of: String },
+    #[error("parameter {param:?}: a float{lanes} array has {lanes} as its last axis, got shape {shape:?}")]
+    Lanes {
+        param: String,
+        lanes: usize,
+        shape: Vec<usize>,
+    },
+}
+
+/// The call's argument shapes as the kernel counts them: a `float2`/`float4` argument's
+/// `(..., lanes)` shape without its last axis, one element per vector (B24). Everything that
+/// measures an argument (dimension parameters, `out_like` shapes, `dispatch_size`, the default
+/// global size) takes these shapes; the host arrays and buffers are unchanged. Changed in place:
+/// a kernel without vector parameters costs one pass over its parameters.
+pub fn element_shapes(
+    kernel: &KernelEntry,
+    mut args: Vec<ArgShape>,
+) -> Result<Vec<ArgShape>, DeriveError> {
+    if kernel.params.iter().all(|p| p.lanes <= 1) {
+        return Ok(args);
+    }
+    for (i, name) in kernel.user_args.iter().enumerate() {
+        let Some(p) = kernel.params.iter().find(|p| &p.name == name && !p.derived) else {
+            continue;
+        };
+        if p.lanes <= 1 {
+            continue;
+        }
+        if let Some(ArgShape::Array { shape, .. }) = args.get_mut(i) {
+            if shape.last() != Some(&p.lanes) {
+                return Err(DeriveError::Lanes {
+                    param: p.name.clone(),
+                    lanes: p.lanes,
+                    shape: shape.clone(),
+                });
+            }
+            shape.pop();
+        }
+    }
+    Ok(args)
 }
 
 /// Dimension value with the semantics of `KernelBase.handle_*` (not `dispatch_expr`).
@@ -140,7 +179,8 @@ fn cast_scalar(dtype: DType, value: f64) -> ScalarValue {
     }
 }
 
-/// Build the kernel argument list for a call with `args` (one per `user_args` entry).
+/// Build the kernel argument list for a call with `args` (one per `user_args` entry), as
+/// [`element_shapes`] gives them.
 pub fn derive_args(kernel: &KernelEntry, args: &[ArgShape]) -> Result<Vec<KernelArg>, DeriveError> {
     if args.len() != kernel.user_args.len() {
         return Err(DeriveError::ArgumentCount {
@@ -188,10 +228,15 @@ pub fn derive_args(kernel: &KernelEntry, args: &[ArgShape]) -> Result<Vec<Kernel
                 let shape = value.shape().ok_or_else(|| DeriveError::ExpectedArray {
                     param: source.to_string(),
                 })?;
+                // `args` are element shapes: a vector output gets its lane axis back
+                let mut shape = shape.to_vec();
+                if p.lanes > 1 {
+                    shape.push(p.lanes);
+                }
                 out.push(KernelArg::OutLike {
                     param: p.name.clone(),
                     arg,
-                    shape: shape.to_vec(),
+                    shape,
                     dtype: p.dtype,
                 });
             }
