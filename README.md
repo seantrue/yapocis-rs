@@ -41,12 +41,17 @@ pinned to the CUDA 12.x bindings so Pascal cards still work.
 
 ## The CPU backend (`rustcpu`)
 
-The `rustcpu` feature adds a fallback for machines with no GPU and no OpenCL
-driver (not even a software one such as PoCL): every bundled kernel ported to
+The `rustcpu` feature adds a fallback for machines with no GPU (an OpenCL
+driver that only runs on the CPU, such as PoCL, is not needed and is passed
+over): every bundled kernel ported to
 plain Rust, under `yapocis-rt/src/cpu/kernels/`, one module per interface and
 one function per OpenCL kernel, with the same arguments in the same order.
 Without `YAPOCIS_BACKEND`, it is chosen only when no GPU backend opens a
-device; `YAPOCIS_BACKEND=rustcpu` selects it explicitly.
+device; `YAPOCIS_BACKEND=rustcpu` selects it explicitly. A software stand-in
+for a GPU does not count as one: where the only OpenCL device is PoCL (OpenCL
+on the CPU) or Windows' "Microsoft Basic Render Driver", the CPU backend is
+chosen, and the stand-in is used only when asked for (`YAPOCIS_BACKEND=ocl`
+or `YAPOCIS_DEVICE`) or when the CPU backend is not compiled in.
 
 - The ports follow the OpenCL sources, quirks included, not the numbax
   kernels (which pad and guard differently); the parity fixtures and library
@@ -63,8 +68,8 @@ device; `YAPOCIS_BACKEND=rustcpu` selects it explicitly.
   GPU backend).
 - A crate with its own bundle (see "A second bundle") adds CPU ports for its
   interfaces with `yapocis_rt::cpu::kernels::register(name, provider)` before
-  loading them; impressionist-rs's yapocis-external does this from its `host::load`
-  (generated with `yapocis_path: "crate"`).
+  loading them; the research software's Rust engine does this for its kernel
+  companion from its `host::load` (generated with `yapocis_path: "crate"`).
 
 ### From Python: Yapocis3's `rustcpu` backend
 
@@ -91,9 +96,8 @@ A crate with its own bundle and ports builds its own `yapocis_rs` module instead
 it depends on `yapocis-py` (this crate, with `default-features = false` to leave out
 the module entry point), registers its ports, and calls
 `yapocis_rs::add_to_module`. Ports and bindings must share one yapocis-rt, so both
-come from the same yapocis-rs revision. impressionist-rs's `bindings/python` does
-this for yapocis_external (distribution `yapocis-rs-external`); install that wheel
-or this one, not both.
+come from the same yapocis-rs revision. An embedding project that builds its own
+module this way ships its own wheel; install that wheel or this one, not both.
 
 ## Calling conventions
 
@@ -130,8 +134,9 @@ skips with a message when there are none.
 The CPU backend has no Python recorder, so it replays the fixtures recorded on
 a CPU OpenCL device, PoCL's (`ocl/cpu`), or the set `YAPOCIS_CPU_REFERENCE`
 names (e.g. `ocl/apple-m4-max`). A fixture known to predate a kernel change is
-listed, with its SHA-256, in `STALE_CPU_FIXTURES` in `tests/parity.rs` and
-skipped until it is re-recorded. The `tests/cpu_*.rs` tests compare the CPU
+listed, with its SHA-256, in `STALE_CPU_FIXTURES` in `tests/parity.rs` (or
+beside the test that reads it) and skipped; PoCL's fixtures are no longer
+re-recorded, so those entries stay. The `tests/cpu_*.rs` tests compare the CPU
 backend with OpenCL and Metal on the same machine for kernels the fixtures do
 not cover, and skip when neither is built.
 
@@ -141,7 +146,7 @@ checks the vendored bundle for drift. Metal and the GPU tests run locally.
 
 Setting `YAPOCIS_PARITY_EXACT=1` runs the library parity tests with zero
 tolerance, to see which ports match Python bit for bit on this device (on the
-M4 Max, every one that Virtual Impressionist uses; FFT coherence differs).
+M4 Max, every one that the research software uses; FFT coherence differs).
 
 `npexact`'s tests compare against `crates/npexact/fixtures/host/<host slug>/`,
 recorded by `yapocis-tools bundle --host-fixtures crates/npexact/fixtures/host`
@@ -164,7 +169,7 @@ Another project's kernels (found by the Python runtime through
 `YAPOCIS_PROJECT`) can be vendored by another crate: export them with
 `yapocis-tools bundle --project-only`, and have that crate's `build.rs` call
 `yapocis_bundle::codegen::generate` on the bundle, defining its own `MANIFEST`
-static. impressionist-rs does this for yapocis_external.
+static. The research software's Rust engine does this for its kernel companion.
 
 ## Regenerating the bundle
 
@@ -193,7 +198,7 @@ whole Python library layer is ported under `lib::*`:
 
 | Module | Python source | Notes |
 |---|---|---|
-| `operators`, `gradient`, `hsi`, `colormath`, `zcs`, `median`, `mandelbrot` | the thin wrappers | per-depth kernel selection, explicit global sizes, device ping-pong |
+| `operators`, `gradient`, `hsi`, `colormath`, `colorspace`, `zcs`, `median`, `mandelbrot` | the thin wrappers | per-depth kernel selection, explicit global sizes, device ping-pong |
 | `anisodiff` | `anisodiff.py` | `anisodiff_n`, the iterator, and the RGB intensity/saturation variants |
 | `gaussian`, `convolve` | `gaussian.py`, `convolve.py` | default weight ladder from the bundle; arbitrary runtime weights through a Rust port of the `convolve` and `convolvesep` templates |
 | `fft` | `fft.py` | FFTs, batches, windows, power spectra, `analyze_signal`, `spectrogram`, coherence/energy/RMS/SNR |

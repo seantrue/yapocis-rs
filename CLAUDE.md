@@ -10,7 +10,7 @@ Rust runtime for the [yapocis](https://github.com/seantrue/Yapocis3) GPU kernels
 - `crates/yapocis-rt`: devices, buffers, compilation cache, launches, the per-device buffer cache; features `ocl`, `metal`, `cuda`, `rustcpu` (Rust ports of the OpenCL kernels in `src/cpu/kernels/`, one module per interface, one function per kernel symbol).
 - `crates/yapocis`: generated typed API (`build.rs` calls `yapocis_bundle::codegen` on the manifest), library ports under `lib::*` (each cites the Python file it mirrors), examples.
 - `bindings/python`: PyO3 module `yapocis_rs` (outside the workspace; build with maturin), Yapocis3's `rustcpu` backend. Install into a venv with `uv pip install --no-deps` so NumPy is not replaced.
-- `crates/npexact`: bit-exact numpy host numerics (random, reduce, simd_math, hist, elementwise, extrema, order, fft), tested against per-host fixtures in `crates/npexact/fixtures/host/<host slug>/` (an M4 Max and yellowfin's Xeon; record yellowfin's from a temporary directory with only numpy: `host_fixtures.py` needs nothing else); no GPU.
+- `crates/npexact`: bit-exact numpy host numerics (random, reduce, simd_math, hist, elementwise, extrema, order, fft), tested against per-host fixtures in `crates/npexact/fixtures/host/<host slug>/` (an M4 Max and the Linux test host's Xeon; record the Linux test host's from a temporary directory with only numpy: `host_fixtures.py` needs nothing else); no GPU.
 
 ## Commands
 
@@ -35,8 +35,9 @@ cargo test --release --features yapocis/cuda,yapocis/ocl
 
 - `crates/yapocis/bundle/SOURCE` names the Yapocis3 ref the bundle came from; CI's drift job installs it and runs `scripts/check-bundle.sh`.
 - To change a kernel, change it in Yapocis3, then regenerate here from that commit and update `SOURCE`.
-- The CPU backend has no Python recorder: its tests replay `ocl/cpu` (PoCL, recorded on the Windows VM) or `YAPOCIS_CPU_REFERENCE`. Its ports follow the OpenCL text, quirks included; a kernel change in Yapocis3 needs the matching port change in `yapocis-rt/src/cpu/kernels/`.
+- The CPU backend has no Python recorder: its tests replay `ocl/cpu` (PoCL, recorded on the Windows VM) or `YAPOCIS_CPU_REFERENCE`. PoCL is not a target (the maintainer, 2026-11-30: "Do not bother with PoCL -- revert to rustcpu if PoCL is the only OpenCL available"): its fixtures are not re-recorded (a stale one is skipped by its SHA-256), `Device::default` passes PoCL over for the CPU backend, and the tests skip it when the CPU backend is compiled in. Its ports follow the OpenCL text, quirks included; a kernel change in Yapocis3 needs the matching port change in `yapocis-rt/src/cpu/kernels/`.
 - Parity fixtures are recorded per device under `bundle/parity/<backend>/<device>/` and `bundle/parity/lib/<backend>/<device>/`. Record them on the machine that has the device (`--parity`, `--parity-lib`); tests compare only against fixtures from their own device.
+- `--parity` rewrites every case of a device. To add one interface's cases and leave the rest, record it alone into a scratch directory (`yapocis-tools bundle --out SCRATCH --parity metal,ocl colorspace`) and merge with `scripts/merge-parity-cases.py SCRATCH crates/yapocis/bundle colorspace`.
 
 ## Constraints
 

@@ -71,18 +71,36 @@ pub fn parity_lib_dir(backend: Backend) -> PathBuf {
     bundle_dir().join("parity/lib").join(fixture_set(backend))
 }
 
-/// Every backend compiled in that opens a device on this machine.
+/// `backend`'s default device, for a test: `None`, with a note, when the
+/// backend is not compiled in or opens no device, and when the device is a
+/// software stand-in for a GPU (WARP, PoCL) while the CPU backend is compiled
+/// in. On such a machine the CPU backend is what `Device::default` gives, and
+/// the stand-in is not tested (the maintainer, 2026-11-30: "Do not bother with
+/// PoCL -- revert to rustcpu if PoCL is the only OpenCL available").
+pub fn open(backend: Backend) -> Option<Device> {
+    let compiled = available_backends();
+    if !compiled.contains(&backend) {
+        return None;
+    }
+    match Device::open(backend, None) {
+        Ok(d) if d.is_software_renderer() && compiled.contains(&Backend::RustCpu) => {
+            eprintln!(
+                "skipping {backend:?}: {} is a software stand-in; the CPU backend covers this machine",
+                d.name()
+            );
+            None
+        }
+        Ok(d) => Some(d),
+        Err(e) => {
+            eprintln!("skipping {backend:?}: {e}");
+            None
+        }
+    }
+}
+
+/// Every backend compiled in that opens a device on this machine (see [`open`]).
 pub fn devices() -> Vec<Device> {
-    available_backends()
-        .into_iter()
-        .filter_map(|b| match Device::open(b, None) {
-            Ok(d) => Some(d),
-            Err(e) => {
-                eprintln!("skipping {b:?}: {e}");
-                None
-            }
-        })
-        .collect()
+    available_backends().into_iter().filter_map(open).collect()
 }
 
 /// Parsed `index.json` of the library fixtures for this device, if any were

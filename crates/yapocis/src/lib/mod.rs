@@ -8,6 +8,7 @@
 pub mod anisodiff;
 pub mod cnn;
 pub mod colormath;
+pub mod colorspace;
 pub mod convolve;
 pub mod fft;
 pub mod gaussian;
@@ -32,6 +33,7 @@ pub mod zcs;
 
 pub use anisodiff::Anisodiff;
 pub use colormath::Colormath;
+pub use colorspace::ColorSpace;
 pub use convolve::Convolve1D;
 pub use fft::Fft;
 pub use gaussian::{gaussian_weight, Gaussian};

@@ -82,7 +82,7 @@ fn cpu_filters_match_gpu_backends() {
     let others: Vec<Device> = available_backends()
         .into_iter()
         .filter(|&b| b != Backend::RustCpu)
-        .filter_map(|b| Device::open(b, None).ok())
+        .filter_map(common::open)
         .collect();
     if others.is_empty() {
         eprintln!("no GPU backend to compare with");
@@ -91,7 +91,8 @@ fn cpu_filters_match_gpu_backends() {
     let (rtol, atol) = common::tolerances(1e-5, 1e-5);
     let mut failures = Vec::new();
     for depth in 1..=4usize {
-        // filterImage3 reads float3, 16 bytes a pixel: give it 4 floats a pixel.
+        // filterImage3 reads 16 bytes a pixel on every backend (an OpenCL or
+        // Metal float3; CUDA reads float4 to match): give it 4 floats a pixel.
         let stride = if depth == 3 { 4 } else { depth };
         let shape = [W, H, stride];
         let image = values(W * H * stride, depth as u64);

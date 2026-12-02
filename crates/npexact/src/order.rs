@@ -47,8 +47,8 @@ pub fn quantile_linear_f32(a: &[f32], q: f64) -> f32 {
 
 /// `np.quantile(a, q)` for float32 `a` with `q` kept in float64: NumPy 1, or NumPy 2 given a
 /// float64 `q` (`np.float64`, an array). The virtual index `(n - 1) * q`, its floor and gamma
-/// are float64, and numpy's `_lerp` runs in float32 with the gamma cast on use. Virtual
-/// Impressionist's digests were recorded this way; [`quantile_linear_f32`] is NumPy 2 with a
+/// are float64, and numpy's `_lerp` runs in float32 with the gamma cast on use. The research
+/// software's digests were recorded this way; [`quantile_linear_f32`] is NumPy 2 with a
 /// Python-float `q`, and the two differ where `(n - 1) * q` rounds differently in float32.
 pub fn quantile_linear_f32_f64q(a: &[f32], q: f64) -> f32 {
     let n = a.len();

@@ -132,13 +132,14 @@ fn allclose(dtype: DType, got: &[u8], want: &[u8], rtol: f64, atol: f64) -> Resu
 }
 
 /// Fixtures known to predate a kernel change, by file and SHA-256, skipped on
-/// the CPU backend until they are re-recorded. Each entry stops matching (and
-/// the case runs again) as soon as its file changes.
+/// the CPU backend. PoCL's fixtures are no longer re-recorded (the maintainer,
+/// 2026-11-30: "Do not bother with PoCL"); should a file ever change, its
+/// entry stops matching and the case runs again.
 const STALE_CPU_FIXTURES: &[(&str, &str, &str)] = &[(
     "ocl/cpu/mandelbrot.mandelbrot.npz",
     "52bcaea8e37a605b147b633598d721ce54ae7459eac3c9f8f6609469c7f43c1b",
     "recorded on PoCL before mandelbrot stopped at the first escape (783f2da); \
-     to be re-recorded on the Windows VM",
+     not re-recorded",
 )];
 
 fn stale(backend: Backend, dir: &std::path::Path, file: &str) -> Option<&'static str> {
@@ -158,13 +159,7 @@ fn stale(backend: Backend, dir: &std::path::Path, file: &str) -> Option<&'static
 }
 
 fn replay(backend: Backend) -> Option<(usize, Vec<String>)> {
-    let device = match Device::open(backend, None) {
-        Ok(d) => d,
-        Err(e) => {
-            eprintln!("skipping {backend:?}: {e}");
-            return None;
-        }
-    };
+    let device = common::open(backend)?;
     let dir = parity_dir(&device);
     let index_path = dir.join("index.json");
     if !index_path.exists() {

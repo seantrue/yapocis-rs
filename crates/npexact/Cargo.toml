@@ -6,7 +6,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 exclude = ["fixtures", "tests"]
-description = "Bit-exact ports of the numpy host numerics that yapocis and Virtual Impressionist depend on: the PCG64 generator, elementwise ops, reductions, sorts, quantiles, numpy's SIMD transcendentals, complex64 multiply"
+description = "Bit-exact ports of the numpy host numerics that yapocis and the software built on it depend on: the PCG64 generator, elementwise ops, reductions, sorts, quantiles, numpy's SIMD transcendentals, complex64 multiply"
 
 [dependencies]
 

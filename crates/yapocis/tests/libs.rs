@@ -1,22 +1,15 @@
 //! The library ports on every available backend.
 
-use ndarray::{Array1, Array2, Array3};
+use ndarray::{Array1, Array2, Array3, Axis};
 use num_complex::Complex;
 use yapocis::lib::fft::Window;
-use yapocis::lib::{Anisodiff, Colormath, Fft, Gaussian, Hsi, Median, Zcs};
-use yapocis::{available_backends, Device};
+use yapocis::lib::{Anisodiff, ColorSpace, Colormath, Fft, Gaussian, Hsi, Median, Zcs};
+use yapocis::Device;
+
+mod common;
 
 fn devices() -> Vec<Device> {
-    available_backends()
-        .into_iter()
-        .filter_map(|b| match Device::open(b, None) {
-            Ok(d) => Some(d),
-            Err(e) => {
-                eprintln!("skipping {b:?}: {e}");
-                None
-            }
-        })
-        .collect()
+    common::devices()
 }
 
 fn test_image(w: usize, h: usize) -> Array2<f32> {
@@ -124,6 +117,200 @@ fn zcs_by_depth() {
         let two = Array3::from_shape_fn((32, 32, 2), |(x, _, _)| x as f32 - 15.5).into_dyn();
         let out2 = zcs.zcs(&two.view(), 0.0001).unwrap();
         assert_eq!(out2.shape(), &[32, 32, 2], "{device:?}");
+    }
+}
+
+/// `ColorSpace` on every backend: the named colours' published values, round
+/// trips, planes against images, the copied fourth channel, and the sRGB curve.
+#[test]
+fn colorspace_named_colours_and_round_trips() {
+    // Black, white, red, green, blue, mid grey.
+    let named: [[f32; 3]; 6] = [
+        [0.0, 0.0, 0.0],
+        [1.0, 1.0, 1.0],
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [0.5, 0.5, 0.5],
+    ];
+    let near = |label: &str, got: &[f32], want: &[f32], tol: f32| {
+        for (g, w) in got.iter().zip(want) {
+            assert!((g - w).abs() <= tol, "{label}: {got:?} vs {want:?}");
+        }
+    };
+    for device in devices() {
+        let cs = ColorSpace::load(&device).unwrap();
+        let rgb = Array3::from_shape_fn((16, 12, 3), |(x, y, c)| {
+            let i = x * 12 + y;
+            if i < named.len() {
+                named[i][c]
+            } else {
+                ((x * 7 + y * 3 + c * 5) % 11) as f32 / 10.0
+            }
+        })
+        .into_dyn();
+        let pixel = |image: &ndarray::ArrayD<f32>, i: usize| -> Vec<f32> {
+            (0..3).map(|c| image[[i / 12, i % 12, c]]).collect()
+        };
+
+        let lab = cs.rgb2lab3(&rgb.view()).unwrap();
+        let luv = cs.rgb2luv3(&rgb.view()).unwrap();
+        let hls = cs.rgb2hls3(&rgb.view()).unwrap();
+        let ycc = cs.rgb2ycrcb3(&rgb.view()).unwrap();
+        assert_eq!(pixel(&lab, 0), [0.0, 0.0, 0.0], "{device:?}: Lab black");
+        assert_eq!(pixel(&luv, 0), [0.0, 0.0, 0.0], "{device:?}: Luv black");
+        near(
+            &format!("{device:?} Lab white"),
+            &pixel(&lab, 1),
+            &[100.0, 0.0, 0.0],
+            2e-4,
+        );
+        near(
+            &format!("{device:?} Luv white"),
+            &pixel(&luv, 1),
+            &[100.0, 0.0, 0.0],
+            2e-4,
+        );
+        // The published sRGB (D65) values of the primaries, as Bruce Lindbloom's formulas give them.
+        near(
+            &format!("{device:?} Lab red"),
+            &pixel(&lab, 2),
+            &[53.2408, 80.0925, 67.2032],
+            2e-3,
+        );
+        near(
+            &format!("{device:?} Lab green"),
+            &pixel(&lab, 3),
+            &[87.7347, -86.1827, 83.1793],
+            2e-3,
+        );
+        near(
+            &format!("{device:?} Lab blue"),
+            &pixel(&lab, 4),
+            &[32.297, 79.1875, -107.8602],
+            2e-3,
+        );
+        near(
+            &format!("{device:?} Luv red"),
+            &pixel(&luv, 2),
+            &[53.2408, 175.015, 37.7564],
+            2e-3,
+        );
+        near(
+            &format!("{device:?} HLS red"),
+            &pixel(&hls, 2),
+            &[0.0, 0.5, 1.0],
+            1e-6,
+        );
+        near(
+            &format!("{device:?} HLS green"),
+            &pixel(&hls, 3),
+            &[1.0 / 3.0, 0.5, 1.0],
+            1e-6,
+        );
+        near(
+            &format!("{device:?} HLS blue"),
+            &pixel(&hls, 4),
+            &[2.0 / 3.0, 0.5, 1.0],
+            1e-6,
+        );
+        assert_eq!(pixel(&hls, 5), [0.0, 0.5, 0.0], "{device:?}: HLS grey");
+        near(
+            &format!("{device:?} YCrCb red"),
+            &pixel(&ycc, 2),
+            &[0.299, 1.0, 0.5 - 0.299 / 1.772],
+            1e-6,
+        );
+        near(
+            &format!("{device:?} YCrCb grey"),
+            &pixel(&ycc, 5),
+            &[0.5, 0.5, 0.5],
+            1e-6,
+        );
+
+        let back = [
+            ("lab", cs.lab2rgb3(&lab.view()).unwrap()),
+            ("luv", cs.luv2rgb3(&luv.view()).unwrap()),
+            ("hls", cs.hls2rgb3(&hls.view()).unwrap()),
+            ("ycrcb", cs.ycrcb2rgb3(&ycc.view()).unwrap()),
+        ];
+        for (space, image) in &back {
+            assert_eq!(image.shape(), rgb.shape());
+            for (a, b) in rgb.iter().zip(image.iter()) {
+                assert!(
+                    (a - b).abs() < 4e-5,
+                    "{device:?} {space} round trip: {a} vs {b}"
+                );
+            }
+        }
+
+        // Planes give what the image form gives.
+        let plane = |c: usize| rgb.index_axis(Axis(2), c).to_owned().into_dyn();
+        let (l, a, b) = cs
+            .rgb2lab(&plane(0).view(), &plane(1).view(), &plane(2).view())
+            .unwrap();
+        for (c, got) in [l, a, b].iter().enumerate() {
+            assert_eq!(got.shape(), &[16, 12]);
+            for (g, w) in got.iter().zip(lab.index_axis(Axis(2), c).iter()) {
+                assert!(
+                    (g - w).abs() <= 2e-4,
+                    "{device:?} Lab plane {c}: {g} vs {w}"
+                );
+            }
+        }
+
+        // A fourth channel is copied through.
+        let rgba = Array3::from_shape_fn(
+            (16, 12, 4),
+            |(x, y, c)| {
+                if c < 3 {
+                    rgb[[x, y, c]]
+                } else {
+                    0.25
+                }
+            },
+        )
+        .into_dyn();
+        let lab4 = cs.rgb2lab3(&rgba.view()).unwrap();
+        assert_eq!(lab4.shape(), &[16, 12, 4]);
+        assert!(
+            lab4.index_axis(Axis(2), 3).iter().all(|v| *v == 0.25),
+            "{device:?}"
+        );
+        assert_eq!(
+            lab4.index_axis(Axis(2), 0),
+            lab.index_axis(Axis(2), 0),
+            "{device:?}"
+        );
+
+        // The sRGB curve against the definition in f64, any shape.
+        let values = Array1::from_shape_fn(257, |i| i as f32 / 200.0 - 0.1).into_dyn();
+        let linear = cs.srgb_decode(&values.view()).unwrap();
+        let encoded = cs.srgb_encode(&values.view()).unwrap();
+        for ((v, l), e) in values.iter().zip(linear.iter()).zip(encoded.iter()) {
+            let x = f64::from(v.max(0.0));
+            let decode = if x <= 0.04045 {
+                x / 12.92
+            } else {
+                ((x + 0.055) / 1.055).powf(2.4)
+            };
+            let encode = if x <= 0.0031308 {
+                x * 12.92
+            } else {
+                1.055 * x.powf(1.0 / 2.4) - 0.055
+            };
+            assert!(
+                (f64::from(*l) - decode).abs() <= 2e-6 * decode + 1e-7,
+                "{device:?} decode {v}"
+            );
+            assert!(
+                (f64::from(*e) - encode).abs() <= 2e-6 * encode + 1e-7,
+                "{device:?} encode {v}"
+            );
+        }
+        let cube =
+            Array3::from_shape_fn((4, 5, 3), |(x, y, c)| (x + y + c) as f32 / 12.0).into_dyn();
+        assert_eq!(cs.srgb_decode(&cube.view()).unwrap().shape(), &[4, 5, 3]);
     }
 }
 
@@ -259,5 +446,24 @@ fn fft_roundtrip_and_peak() {
         }
         let power = fft.power_spectrum(&spectrum.view()).unwrap();
         assert_eq!(power.len(), n);
+    }
+}
+
+/// Where PoCL is installed (its device is named "pthread-<the CPU's name>" on Linux), the
+/// driver's own version string marks it as a software stand-in, and it is not the device
+/// OpenCL opens by default while another exists. Skips where no such device opens.
+#[test]
+fn pocl_is_a_software_stand_in_and_not_the_default() {
+    if !yapocis::available_backends().contains(&yapocis::Backend::Ocl) {
+        return;
+    }
+    let Ok(pocl) = Device::open(yapocis::Backend::Ocl, Some("pthread-")) else {
+        eprintln!("no PoCL device here");
+        return;
+    };
+    assert!(pocl.is_software_renderer(), "{}", pocl.name());
+    let default = Device::open(yapocis::Backend::Ocl, None).unwrap();
+    if default.name() != pocl.name() {
+        assert!(!default.is_software_renderer(), "{}", default.name());
     }
 }

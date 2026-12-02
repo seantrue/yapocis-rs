@@ -16229,6 +16229,3942 @@
     "symbol": "xyz2xyY"
    }
   },
+  "colorspace": {
+   "hls2rgb": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "h",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "s",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "h",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "s",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "h",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "s",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_h",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "hls2rgb"
+   },
+   "hls2rgb3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "hls",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "hls",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_hls",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "hls2rgb3"
+   },
+   "lab2rgb": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "a",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "a",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "a",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "lab2rgb"
+   },
+   "lab2rgb3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "lab",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "lab",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_lab",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "lab2rgb3"
+   },
+   "luv2rgb": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "u",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "v",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "u",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "v",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "l",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "u",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "v",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_l",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "luv2rgb"
+   },
+   "luv2rgb3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "luv",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "luv",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_luv",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "luv2rgb3"
+   },
+   "rgb2hls": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2hls"
+   },
+   "rgb2hls3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "rgb",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "rgb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_rgb",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2hls3"
+   },
+   "rgb2lab": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2lab"
+   },
+   "rgb2lab3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "rgb",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "rgb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_rgb",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2lab3"
+   },
+   "rgb2luv": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2luv"
+   },
+   "rgb2luv3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "rgb",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "rgb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_rgb",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2luv3"
+   },
+   "rgb2ycrcb": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "r",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "g",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "b",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_r",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2ycrcb"
+   },
+   "rgb2ycrcb3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "rgb",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "rgb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_rgb",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "rgb2ycrcb3"
+   },
+   "srgb_decode": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "input",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_input",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "input",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_input",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "input",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_input",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "srgb_decode"
+   },
+   "srgb_encode": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "input",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_input",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "input",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_input",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "input",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_input",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "srgb_encode"
+   },
+   "ycrcb2rgb": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "y",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "cr",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "cb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "y",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "cr",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "cb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "y",
+        "role": "in"
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "cr",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "cb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_y",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "ycrcb2rgb"
+   },
+   "ycrcb2rgb3": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "error": "IndexError: tuple index out of range"
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "dispatch_global_size": [
+       21
+      ],
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "ycrcb",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "ycrcb",
+        "role": "in"
+       },
+       {
+        "arg": 0,
+        "dtype": "float32",
+        "kind": "out_like",
+        "param": "out_like_ycrcb",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "ycrcb2rgb3"
+   }
+  },
   "convolve.binomial5": {
    "binomial5": {
     "cases": {

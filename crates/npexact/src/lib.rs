@@ -1,6 +1,6 @@
 //! Bit-exact ports of numpy host numerics.
 //!
-//! Virtual Impressionist's Python renderer is the reference for its Rust port,
+//! The research software's Python engine is the reference for its Rust engine,
 //! and much of what it computes on the host goes through numpy: random draws,
 //! sums and means, quantiles, sorts, and `np.sin`/`np.cos` on float32 arrays
 //! (numpy's own SIMD polynomials, not libm). Reproducing those results bit for
