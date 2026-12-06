@@ -25,6 +25,8 @@ Later direction and corrections are credited in the entries below.
 
 **Checked.** The new tests pass; tier 0 (`yapocis`, `yapocis-rt`, rustcpu) 98 of 98; clippy with `-D warnings` and fmt clean. With impressionist-rs built against this branch (`--config .cargo/siblings.toml`), its exactness replay (10 cases, Metal and OpenCL) has 0 outputs differing, and PlumImpress's replay of every exact case this Mac holds passes (165). Draw Shapes on the Pointillism touches: 12.4 s to 0.48 s on OpenCL, 13.3 s to 0.46 s on Metal, identical pixels (measured through Yapocis3's Python wrapper, which this port follows).
 
+**Merged after Yapocis3.** `bundle/SOURCE` names Yapocis3 #124's merge (3c65b86); `scripts/check-bundle.sh` against yapocis-tools there reports the bundle up to date. Yapocis3's CI ran its rustcpu job against this branch's 8341e73 and passed.
+
 **Defects caught before commit.** A stray closing brace from a scripted edit of `kerneldraw.rs` (the compiler); an empty index (every shape of a chunk off the image) would have uploaded a zero-length buffer, so such a chunk now draws nothing, as the kernel would (found reading the code); the first plan duplicated each tile's shape data and was replaced by an index of shape numbers, which also let numbax pass the index by.
 
 ### 2026-12-02 — float2 and float4 parameters: the bundle's `lanes`, measured per vector (Claude Opus 5.5)
