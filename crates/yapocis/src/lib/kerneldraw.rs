@@ -247,6 +247,11 @@ where
         &self.canvas
     }
 
+    /// How lines, triangles and mesh triangles are drawn ([`Engine::set_tiling`]).
+    pub fn set_tiling(&mut self, tiling: super::kernel_tiling::Tiling) {
+        self.engine.set_tiling(tiling);
+    }
+
     /// `prepare_args`: coords (coerced), colours, widths and aa widths.
     fn prepare(
         &self,
@@ -690,40 +695,21 @@ impl<K: Channels> Engine<K> {
         };
         let n = coords.len();
         let flat = self.coords(coords, width, shape)?;
-        let kernel = if matches!(target, Target::Resident(_)) {
-            format!("{shape}_res")
-        } else {
-            shape.to_string()
-        };
         let cw = style.colors.len() / n.max(1);
-        if shape == "lines" {
-            self.run(
-                &kernel,
-                target,
-                &[
-                    (&flat, vec![n, width]),
-                    (&style.widths, vec![n]),
-                    (&style.aa, vec![n]),
-                    (&style.colors, vec![n, cw]),
-                ],
-                &[],
-                global,
-                async_exec,
-            )
-        } else {
-            self.run(
-                &kernel,
-                target,
-                &[
-                    (&flat, vec![n, width]),
-                    (&style.aa, vec![n]),
-                    (&style.colors, vec![n, cw]),
-                ],
-                &[],
-                global,
-                async_exec,
-            )
-        }
+        self.draw_flat(
+            shape,
+            target,
+            super::graphics::Flat {
+                coords: &flat,
+                width,
+                widths: (shape == "lines").then_some(style.widths.as_slice()),
+                aa: &style.aa,
+                colors: &style.colors,
+                color_width: cw,
+            },
+            global,
+            async_exec,
+        )
     }
 
     /// `composite_packed` with an explicit global size.

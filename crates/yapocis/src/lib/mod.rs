@@ -17,6 +17,7 @@ pub mod graphics;
 pub mod hsi;
 pub mod image;
 pub mod imageops;
+pub mod kernel_tiling;
 pub mod kerneldraw;
 pub mod mandelbrot;
 pub mod median;

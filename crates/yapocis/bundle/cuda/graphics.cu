@@ -1,3 +1,4 @@
+
 /* Auto-translated from OpenCL to CUDA (Mako kept intact). */
 #ifndef YAPOCIS_CUDA_SHIMS_H
 #define YAPOCIS_CUDA_SHIMS_H
@@ -278,6 +279,7 @@ static __device__ __inline__ float length(float2 v) {
  * float array, and the colors are in the range [0,1].
  */
 
+
 extern "C" __kernel
 void lines(int width, int height,  READWRITE float *a, int nelements, READONLY float2 *coords, READONLY float *rdist, READONLY float *aa_widths, READONLY float2 *colors)
 {
@@ -327,6 +329,69 @@ void lines(int width, int height,  READWRITE float *a, int nelements, READONLY f
     }
     a[i] = color;
 }
+
+
+extern "C" __kernel
+void lines_tiled(int width, int height,  READWRITE float *a, int nelements, READONLY float2 *coords, READONLY float *rdist, READONLY float *aa_widths, READONLY float2 *colors, READONLY int *tiles, READONLY int *items)
+{
+    size_t i =  get_global_id(0);
+    if (i >= (size_t)width * height) return;
+    float color = a[i];
+    int x = X(i);
+    int y = Y(i);
+    float2 point = make_float2((float)x, (float)y);
+    int tile_size_ = tiles[0];
+    int tile_count_ = tiles[1];
+    int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
+    int item_end_ = tiles[3 + tile_];
+    int at_ = 0;
+    for (int item_ = tiles[2 + tile_]; item_ < item_end_; item_++) {
+        int shape_ = items[item_];
+        rdist += shape_ - at_;
+        aa_widths += shape_ - at_;
+        coords += 2 * (shape_ - at_);
+        colors += shape_ - at_;
+        at_ = shape_ + 1;
+        float threshold = ((*rdist++ * .5) + .5);
+        float aa_width = *aa_widths++;
+        float threshold2 = threshold * threshold;
+        float2 linestart = *coords++;
+        float2 lineend = *coords++;
+        float2 value_alpha = *colors++;
+        float reach = threshold + fmax(aa_width, 0.0f) + 1.0f;
+        // A pixel outside the line's bounding box, widened by the half width, the antialiased
+        // edge and a pixel's margin (for rounding below), can't be drawn: skip the line.
+        if (point.x < fmin(linestart.x, lineend.x) - reach || point.x > fmax(linestart.x, lineend.x) + reach ||
+            point.y < fmin(linestart.y, lineend.y) - reach || point.y > fmax(linestart.y, lineend.y) + reach) continue;
+        float value = value_alpha.x;
+        float alpha = value_alpha.y;
+        float linemag2 = dxdy2(lineend, linestart);
+        float2 delta = lineend - linestart;
+        float2 u2 = (point - linestart) * (delta);
+        // A zero-length line is a dot at its start (as numbax draws it); 0/0 would skip it
+        float u = linemag2 > 0.0f ? (u2.x + u2.y) / linemag2 : 0.0f;
+        float2 intersection = linestart + (u * delta);
+        float dist2 = dxdy2(point,intersection);
+
+        if (u >= 0.0f && u <= 1.0f) {
+            if (aa_width > 0.0f) {
+                // Anti-aliased edge using smoothstep
+                float dist = sqrt(dist2);
+                float edge_outer = threshold + aa_width;
+                float edge_inner = threshold - aa_width;
+                float t = smoothstep(edge_outer, edge_inner, dist);
+                float clr = (value * alpha) + (color * (1.0 - alpha));
+                color = mix(color, clr, t * alpha);
+            } else {
+                // Hard edge (original behavior, fast path)
+                float clr = (value * alpha) + (color * (1.0 - alpha));
+                color = (dist2 < threshold2) ? clr : color;
+            }
+        }
+    }
+    a[i] = color;
+}
+
 
 extern "C" __kernel
 void rects(int width, int height,  READWRITE float *a, int nlines, READONLY float4 *coords, READONLY float *aa_widths, READONLY float2 *colors)
@@ -448,6 +513,7 @@ __device__ static inline float dist_to_segment(float2 p, float2 a, float2 b) {
   return length(pa - h * ba);
 }
 
+
 extern "C" __kernel
 void triangles(int width, int height,  READWRITE float *a, int nlines, READONLY float2 *coords, READONLY float *aa_widths, READONLY float2 *colors)
 {
@@ -499,10 +565,74 @@ void triangles(int width, int height,  READWRITE float *a, int nlines, READONLY 
     a[i] = color;
 }
 
+
+extern "C" __kernel
+void triangles_tiled(int width, int height,  READWRITE float *a, int nlines, READONLY float2 *coords, READONLY float *aa_widths, READONLY float2 *colors, READONLY int *tiles, READONLY int *items)
+{
+    size_t i =  get_global_id(0);
+    if (i >= (size_t)width * height) return;
+    float color = a[i];
+    int x = X(i);;
+    int y = Y(i);
+    float2 point = make_float2((float)x,(float)y);
+    int tile_size_ = tiles[0];
+    int tile_count_ = tiles[1];
+    int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
+    int item_end_ = tiles[3 + tile_];
+    int at_ = 0;
+    for (int item_ = tiles[2 + tile_]; item_ < item_end_; item_++) {
+        int shape_ = items[item_];
+        coords += 3 * (shape_ - at_);
+        aa_widths += shape_ - at_;
+        colors += shape_ - at_;
+        at_ = shape_ + 1;
+        float2 v1 = *coords++;
+        float2 v2 = *coords++;
+        float2 v3 = *coords++;
+        float aa_width = *aa_widths++;
+        float2 rc = *colors++;
+        // A zero-area (collinear) triangle covers no pixels: the sign test below would
+        // otherwise draw the whole line through its corners, across the image.
+        if (signex(v1, v2, v3) == 0.0f) continue;
+        // A pixel outside the triangle's bounding box, widened by a pixel's margin (for
+        // rounding below), can't be drawn: skip the triangle.
+        if (point.x < fmin(fmin(v1.x, v2.x), v3.x) - 1.0f || point.x > fmax(fmax(v1.x, v2.x), v3.x) + 1.0f ||
+            point.y < fmin(fmin(v1.y, v2.y), v3.y) - 1.0f || point.y > fmax(fmax(v1.y, v2.y), v3.y) + 1.0f) continue;
+        float value = rc.x;
+        float alpha = rc.y;
+
+        float d1 = signex(point, v1, v2);
+        float d2 = signex(point, v2, v3);
+        float d3 = signex(point, v3, v1);
+        bool has_neg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+        bool has_pos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+        bool inside = !(has_neg && has_pos);
+
+        if (aa_width > 0.0f && inside) {
+            // Anti-aliased edges using distance to nearest edge
+            float dist1 = dist_to_segment(point, v1, v2);
+            float dist2 = dist_to_segment(point, v2, v3);
+            float dist3 = dist_to_segment(point, v3, v1);
+            float edge_dist = min(min(dist1, dist2), dist3);
+
+            float blend_t = smoothstep(0.0f, aa_width, edge_dist);
+            float clr = (value * alpha) + (color * (1.0f - alpha));
+            color = mix(color, clr, blend_t * alpha);
+        } else if (inside) {
+            // Hard edge (original behavior, fast path)
+            float clr = (value * alpha) + (color * (1.0f - alpha));
+            color = clr;
+        }
+    }
+    a[i] = color;
+}
+
+
 // mesh_triangles: triangles with a top-left fill rule, for meshes (a triangulated
 // polygon). A pixel exactly on an edge shared by two triangles belongs to only one
 // of them, so translucent fills are not blended twice along the seams. Unlike
 // triangles, pixels on a triangle's non-owning edges are not drawn.
+
 extern "C" __kernel
 void mesh_triangles(int width, int height,  READWRITE float *a, int nlines, READONLY float2 *coords, READONLY float *aa_widths, READONLY float2 *colors)
 {
@@ -545,6 +675,61 @@ void mesh_triangles(int width, int height,  READWRITE float *a, int nlines, READ
     }
     a[i] = color;
 }
+
+
+extern "C" __kernel
+void mesh_triangles_tiled(int width, int height,  READWRITE float *a, int nlines, READONLY float2 *coords, READONLY float *aa_widths, READONLY float2 *colors, READONLY int *tiles, READONLY int *items)
+{
+    size_t i =  get_global_id(0);
+    if (i >= (size_t)width * height) return;
+    float color = a[i];
+    int x = X(i);;
+    int y = Y(i);
+    float2 point = make_float2((float)x,(float)y);
+    int tile_size_ = tiles[0];
+    int tile_count_ = tiles[1];
+    int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
+    int item_end_ = tiles[3 + tile_];
+    int at_ = 0;
+    for (int item_ = tiles[2 + tile_]; item_ < item_end_; item_++) {
+        int shape_ = items[item_];
+        coords += 3 * (shape_ - at_);
+        aa_widths += shape_ - at_;
+        colors += shape_ - at_;
+        at_ = shape_ + 1;
+        float2 v1 = *coords++;
+        float2 v2 = *coords++;
+        float2 v3 = *coords++;
+        float aa_width = *aa_widths++;
+        float2 rc = *colors++;
+        // A pixel outside the triangle's bounding box, widened by a pixel's margin (for
+        // rounding below), can't be drawn: skip the triangle.
+        if (point.x < fmin(fmin(v1.x, v2.x), v3.x) - 1.0f || point.x > fmax(fmax(v1.x, v2.x), v3.x) + 1.0f ||
+            point.y < fmin(fmin(v1.y, v2.y), v3.y) - 1.0f || point.y > fmax(fmax(v1.y, v2.y), v3.y) + 1.0f) continue;
+        float value = rc.x;
+        float alpha = rc.y;
+
+        bool inside = tri_inside(point.x, point.y, v1.x, v1.y, v2.x, v2.y, v3.x, v3.y);
+
+        if (aa_width > 0.0f && inside) {
+            // Anti-aliased edges using distance to nearest edge
+            float dist1 = dist_to_segment(point, v1, v2);
+            float dist2 = dist_to_segment(point, v2, v3);
+            float dist3 = dist_to_segment(point, v3, v1);
+            float edge_dist = min(min(dist1, dist2), dist3);
+
+            float blend_t = smoothstep(0.0f, aa_width, edge_dist);
+            float clr = (value * alpha) + (color * (1.0f - alpha));
+            color = mix(color, clr, blend_t * alpha);
+        } else if (inside) {
+            // Hard edge (original behavior, fast path)
+            float clr = (value * alpha) + (color * (1.0f - alpha));
+            color = clr;
+        }
+    }
+    a[i] = color;
+}
+
 
 // (x-h)^2/a^2 + (y-k)^2/b^2 <= 1
 extern "C" __kernel
