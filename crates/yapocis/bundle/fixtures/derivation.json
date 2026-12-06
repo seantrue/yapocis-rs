@@ -48087,6 +48087,938 @@
     },
     "symbol": "lines"
    },
+   "lines_tiled": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "lines_tiled"
+   },
+   "lines_tiled_res": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "lines_tiled"
+   },
    "mesh_triangles": {
     "cases": {
      "1d": {
@@ -48784,6 +49716,860 @@
      }
     },
     "symbol": "mesh_triangles"
+   },
+   "mesh_triangles_tiled": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "mesh_triangles_tiled"
+   },
+   "mesh_triangles_tiled_res": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "mesh_triangles_tiled"
    },
    "rects": {
     "cases": {
@@ -50180,6 +51966,860 @@
      }
     },
     "symbol": "triangles"
+   },
+   "triangles_tiled": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "triangles_tiled"
+   },
+   "triangles_tiled_res": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "triangles_tiled"
    }
   },
   "graphics4": {
@@ -53095,6 +55735,938 @@
     },
     "symbol": "lines"
    },
+   "lines_tiled": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "lines_tiled"
+   },
+   "lines_tiled_res": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "distance",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 6,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "lines_tiled"
+   },
    "mesh_triangles": {
     "cases": {
      "1d": {
@@ -53792,6 +57364,860 @@
      }
     },
     "symbol": "mesh_triangles"
+   },
+   "mesh_triangles_tiled": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "mesh_triangles_tiled"
+   },
+   "mesh_triangles_tiled_res": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "mesh_triangles_tiled"
    },
    "rects": {
     "cases": {
@@ -55188,6 +59614,860 @@
      }
     },
     "symbol": "triangles"
+   },
+   "triangles_tiled": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "inout"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "triangles_tiled"
+   },
+   "triangles_tiled_res": {
+    "cases": {
+     "1d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         11
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        11
+       ],
+       "metal": [
+        11
+       ],
+       "ocl": [
+        11
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 11
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 1
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 11
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        11,
+        1,
+        1
+       ],
+       "tgs": [
+        11,
+        1,
+        1
+       ]
+      }
+     },
+     "2d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        35
+       ],
+       "metal": [
+        35,
+        1
+       ],
+       "ocl": [
+        35
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 5
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 7
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        35,
+        1,
+        1
+       ],
+       "tgs": [
+        35,
+        1,
+        1
+       ]
+      }
+     },
+     "3d": {
+      "args": [
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "float32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       },
+       {
+        "dtype": "int32",
+        "shape": [
+         3,
+         7,
+         5
+        ]
+       }
+      ],
+      "cuda_launch": {
+       "block": [
+        256,
+        1,
+        1
+       ],
+       "grid": [
+        1,
+        1,
+        1
+       ]
+      },
+      "default_global_size": {
+       "cuda": [
+        105
+       ],
+       "metal": [
+        21,
+        1
+       ],
+       "ocl": [
+        105
+       ]
+      },
+      "kernel_args": [
+       {
+        "arg": 0,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 3
+       },
+       {
+        "arg": 0,
+        "dim": "height_of",
+        "kind": "dim",
+        "param": "a",
+        "value": 7
+       },
+       {
+        "arg": 0,
+        "kind": "buffer",
+        "param": "a",
+        "role": "resident"
+       },
+       {
+        "arg": 1,
+        "dim": "width_of",
+        "kind": "dim",
+        "param": "lines",
+        "value": 3
+       },
+       {
+        "arg": 1,
+        "kind": "buffer",
+        "param": "lines",
+        "role": "in"
+       },
+       {
+        "arg": 2,
+        "kind": "buffer",
+        "param": "aa_width",
+        "role": "in"
+       },
+       {
+        "arg": 3,
+        "kind": "buffer",
+        "param": "rcolor",
+        "role": "in"
+       },
+       {
+        "arg": 4,
+        "kind": "buffer",
+        "param": "tiles",
+        "role": "in"
+       },
+       {
+        "arg": 5,
+        "kind": "buffer",
+        "param": "items",
+        "role": "in"
+       }
+      ],
+      "metal_launch": {
+       "grid": [
+        21,
+        1,
+        1
+       ],
+       "tgs": [
+        21,
+        1,
+        1
+       ]
+      }
+     }
+    },
+    "symbol": "triangles_tiled"
    }
   },
   "hsi": {

@@ -9,6 +9,7 @@
 //! packing with `ipixels` offsets (including the sprite offset table layout),
 //! and text placement through `lib::typeset`.
 
+use super::kernel_tiling::{shape_boxes, tile_index, Tiling};
 use crate::rt::{CallArg, CallOptions, HostView, HostViewMut};
 use crate::{Buffer, Device, Error, Result};
 use ndarray::{ArrayView2, ArrayView3, ArrayViewMutD};
@@ -365,11 +366,25 @@ impl Channels for FourChannel {
     }
 }
 
+/// Shapes in kernel order with their per-shape arrays, for [`Engine::draw_flat`].
+pub(crate) struct Flat<'f> {
+    /// `width` values a shape
+    pub coords: &'f [f32],
+    pub width: usize,
+    /// lines only
+    pub widths: Option<&'f [f32]>,
+    pub aa: &'f [f32],
+    /// `color_width` values a shape
+    pub colors: &'f [f32],
+    pub color_width: usize,
+}
+
 /// The drawing engine behind [`Graphics1`] and [`Graphics4`]: holds the compiled
 /// interface and runs kernels on host images or resident buffers.
 pub struct Engine<K: Channels> {
     program: crate::rt::Program,
     device: Device,
+    tiling: Tiling,
     _k: std::marker::PhantomData<K>,
 }
 
@@ -378,12 +393,24 @@ impl<K: Channels> Engine<K> {
         Engine {
             program,
             device: device.clone(),
+            tiling: Tiling::default(),
             _k: std::marker::PhantomData,
         }
     }
 
     pub fn device(&self) -> &Device {
         &self.device
+    }
+
+    /// How lines, triangles and mesh triangles are drawn: tiles and chunks
+    /// ([`kernel_tiling`](super::kernel_tiling)); the default is
+    /// [`Tiling::default`], and [`Tiling::plain`] draws as before tiles.
+    pub fn set_tiling(&mut self, tiling: Tiling) {
+        self.tiling = tiling;
+    }
+
+    pub fn tiling(&self) -> Tiling {
+        self.tiling
     }
 
     pub fn program(&self) -> &crate::rt::Program {
@@ -480,40 +507,144 @@ impl<K: Channels> Engine<K> {
         let flat = self.coords(coords, width, shape)?;
         let colors = K::colors_for(style, n)?;
         let aa = style.aa_widths_for(n)?;
-        let kernel = if matches!(target, Target::Resident(_)) {
-            format!("{shape}_res")
+        let widths = if shape == "lines" {
+            Some(style.widths_for(n)?)
         } else {
-            shape.to_string()
+            None
         };
-        if shape == "lines" {
-            let widths = style.widths_for(n)?;
-            self.run(
-                &kernel,
-                target,
-                &[
-                    (&flat, vec![n, width]),
-                    (&widths, vec![n]),
-                    (&aa, vec![n]),
-                    (&colors, vec![n, K::color_width()]),
-                ],
-                &[],
-                None,
-                async_exec,
-            )
-        } else {
-            self.run(
-                &kernel,
-                target,
-                &[
-                    (&flat, vec![n, width]),
-                    (&aa, vec![n]),
-                    (&colors, vec![n, K::color_width()]),
-                ],
-                &[],
-                None,
-                async_exec,
-            )
+        self.draw_flat(
+            shape,
+            target,
+            Flat {
+                coords: &flat,
+                width,
+                widths: widths.as_deref(),
+                aa: &aa,
+                colors: &colors,
+                color_width: K::color_width(),
+            },
+            None,
+            async_exec,
+        )
+    }
+
+    /// Draw `n` shapes already in kernel order: the plain kernel in one dispatch, or for
+    /// lines, triangles and mesh triangles from [`Tiling::min_shapes`] shapes, in chunks of
+    /// [`Tiling::chunk`], each through the `_tiled` kernel over its own tile index (the plain
+    /// one when an index would not pay). With more than one chunk a host image is uploaded
+    /// once and read back once. Every pixel meets the same shapes in the same order as the
+    /// single plain dispatch: the same pixels (yapocis.lib.abstract_graphics.draw_tiled).
+    pub(crate) fn draw_flat(
+        &self,
+        shape: &str,
+        target: Target<'_, '_>,
+        f: Flat<'_>,
+        global: Option<usize>,
+        async_exec: bool,
+    ) -> Result<()> {
+        let n = f.coords.len() / f.width.max(1);
+        let tiled_shape = matches!(shape, "lines" | "triangles" | "mesh_triangles");
+        if !tiled_shape || n < self.tiling.min_shapes {
+            let resident = matches!(target, Target::Resident(_));
+            return self.run_part(shape, target, &f, 0..n, None, resident, global, async_exec);
         }
+        let shape_of = target.shape();
+        let extent = shape_of[0].max(*shape_of.get(1).unwrap_or(&1));
+        let boxes = shape_boxes(f.coords, f.width, shape, f.widths, Some(f.aa));
+        let chunk = self.tiling.chunk.max(1);
+        let parts: Vec<std::ops::Range<usize>> = (0..n)
+            .step_by(chunk)
+            .map(|s| s..(s + chunk).min(n))
+            .collect();
+        // an index with no items: every shape of the part is off the image, nothing to draw
+        let empty = |index: &Option<(Vec<i32>, Vec<i32>)>| matches!(index, Some((_, items)) if items.is_empty());
+        let draw = |buffer: &Buffer<f32>| -> Result<()> {
+            for part in &parts {
+                let index = tile_index(&boxes[part.clone()], extent, self.tiling.tile_size, None);
+                if empty(&index) {
+                    continue;
+                }
+                self.run_part(
+                    shape,
+                    Target::Resident(buffer),
+                    &f,
+                    part.clone(),
+                    index.as_ref(),
+                    true,
+                    global,
+                    async_exec,
+                )?;
+            }
+            Ok(())
+        };
+        match target {
+            Target::Resident(b) => draw(b),
+            Target::Host(a) if parts.len() == 1 => {
+                let index = tile_index(&boxes, extent, self.tiling.tile_size, None);
+                if empty(&index) {
+                    return Ok(());
+                }
+                self.run_part(
+                    shape,
+                    Target::Host(a),
+                    &f,
+                    0..n,
+                    index.as_ref(),
+                    false,
+                    global,
+                    async_exec,
+                )
+            }
+            Target::Host(a) => {
+                let image_shape = a.shape().to_vec();
+                let slice = a.as_slice_mut().ok_or(Error::NotContiguous)?;
+                let buffer = self.device.upload(slice, &image_shape)?;
+                draw(&buffer)?;
+                Ok(buffer.read_into(slice)?)
+            }
+        }
+    }
+
+    /// One dispatch over shapes `part` of `f`, plain or over a tile `index`.
+    #[allow(clippy::too_many_arguments)]
+    fn run_part(
+        &self,
+        shape: &str,
+        target: Target<'_, '_>,
+        f: &Flat<'_>,
+        part: std::ops::Range<usize>,
+        index: Option<&(Vec<i32>, Vec<i32>)>,
+        resident: bool,
+        global: Option<usize>,
+        async_exec: bool,
+    ) -> Result<()> {
+        let m = part.len();
+        let (w, cw) = (f.width, f.color_width);
+        let coords = &f.coords[w * part.start..w * part.end];
+        let aa = &f.aa[part.clone()];
+        let colors = &f.colors[cw * part.start..cw * part.end];
+        let mut kernel = shape.to_string();
+        if index.is_some() {
+            kernel.push_str("_tiled");
+        }
+        if resident {
+            kernel.push_str("_res");
+        }
+        let mut args: Vec<(&[f32], Vec<usize>)> = vec![(coords, vec![m, w])];
+        if let Some(widths) = f.widths {
+            args.push((&widths[part.clone()], vec![m]));
+        }
+        args.push((aa, vec![m]));
+        args.push((colors, vec![m, cw]));
+        let at = args.len();
+        let ints: Vec<(usize, &[i32], Vec<usize>)> = match index {
+            Some((tiles, items)) => vec![
+                (at, tiles.as_slice(), vec![tiles.len()]),
+                (at + 1, items.as_slice(), vec![items.len()]),
+            ],
+            None => Vec::new(),
+        };
+        self.run(&kernel, target, &args, &ints, global, async_exec)
     }
 
     /// Run `composite` with a packed block set.

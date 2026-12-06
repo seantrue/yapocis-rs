@@ -20,6 +20,9 @@ pub const KERNELS: super::Table = &[
     ("mesh_triangles", mesh_triangles),
     ("ellipses", ellipses),
     ("composite", composite),
+    ("lines_tiled", lines_tiled),
+    ("triangles_tiled", triangles_tiled),
+    ("mesh_triangles_tiled", mesh_triangles_tiled),
 ];
 
 // ---------------------------------------------------------------------------
@@ -276,6 +279,47 @@ pub(super) fn position(i: usize, height: usize) -> (f32, f32) {
 // The kernels
 // ---------------------------------------------------------------------------
 
+/// A screen-tile index (`yapocis.lib.kernel_tiling`): `tiles = [size, count, start_0, …]`
+/// and `items`, the shapes that can reach each tile, in drawing order.
+#[derive(Clone, Copy)]
+pub(super) struct Tiles<'t> {
+    pub tiles: &'t [i32],
+    pub items: &'t [i32],
+}
+
+impl<'t> Tiles<'t> {
+    /// The index a `_tiled` kernel takes at argument positions `at` and `at + 1`.
+    pub(super) fn of(tiles: &'t [i32], items: &'t [i32]) -> Tiles<'t> {
+        Tiles { tiles, items }
+    }
+}
+
+/// Call `f` with each shape pixel `(x, y)` meets, in order: all `n`, or with an index only
+/// its tile's list (the `_tiled` kernels' loop; a pixel the index leaves out a shape for is
+/// outside that shape's box, which the coverage test would skip).
+pub(super) fn for_each_shape(
+    index: Option<Tiles<'_>>,
+    n: usize,
+    x: f32,
+    y: f32,
+    mut f: impl FnMut(usize),
+) {
+    match index {
+        None => {
+            for k in 0..n {
+                f(k);
+            }
+        }
+        Some(Tiles { tiles, items }) => {
+            let (size, count) = (tiles[0] as usize, tiles[1] as usize);
+            let t = (x as usize / size) * count + y as usize / size;
+            for &k in &items[tiles[2 + t] as usize..tiles[3 + t] as usize] {
+                f(k as usize);
+            }
+        }
+    }
+}
+
 /// `value * alpha + color * (1.0 - alpha)`; the `1.0` is a double literal.
 fn blend(value: f32, alpha: f32, color: f32) -> f32 {
     ((value * alpha) as f64 + color as f64 * (1.0 - alpha as f64)) as f32
@@ -288,25 +332,27 @@ fn blend_f32(value: f32, alpha: f32, color: f32) -> f32 {
 
 /// Draw `n` primitives over the image: `cover(k, x, y)` says how primitive
 /// `k` covers pixel `(x, y)`, and `colors` holds `(value, alpha)` per primitive.
+#[allow(clippy::too_many_arguments)]
 fn draw(
     image: &mut [f32],
     height: usize,
     n: usize,
     colors: &[f32],
+    index: Option<Tiles<'_>>,
     blend: impl Fn(f32, f32, f32) -> f32 + Sync,
     cover: impl Fn(usize, f32, f32) -> Cover + Sync,
 ) {
     par::map_chunks(image, 1, |i, pixel| {
         let (x, y) = position(i, height);
         let mut color = pixel[0];
-        for k in 0..n {
+        for_each_shape(index, n, x, y, |k| {
             let (value, alpha) = (colors[2 * k], colors[2 * k + 1]);
             match cover(k, x, y) {
                 Cover::Skip => {}
                 Cover::Hard => color = blend(value, alpha, color),
                 Cover::Soft(t) => color = mix(color, blend(value, alpha, color), t * alpha),
             }
-        }
+        });
         pixel[0] = color;
     });
 }
@@ -314,30 +360,58 @@ fn draw(
 /// `lines(int width, int height, float* a, int nelements, float2* coords,
 /// float* rdist, float* aa_widths, float2* colors)`.
 fn lines(a: &Args) {
+    lines_indexed(a, false)
+}
+
+/// `lines_tiled(…, int* tiles, int* items)`: [`lines`] over a tile index.
+fn lines_tiled(a: &Args) {
+    lines_indexed(a, true)
+}
+
+fn lines_indexed(a: &Args, tiled: bool) {
     let height = a.int(1) as usize;
     let n = a.int(3) as usize;
     let coords = a.input::<f32>(4);
     let rdist = a.input::<f32>(5);
     let aa = a.input::<f32>(6);
     let colors = a.input::<f32>(7);
+    let (tiles, items) = if tiled {
+        (a.input::<i32>(8).to_vec(), a.input::<i32>(9).to_vec())
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    let index = tiled.then(|| Tiles::of(&tiles, &items));
     let mut image = a.output::<f32>(2);
     draw(
         &mut image[..a.global_size()],
         height,
         n,
         &colors,
+        index,
         blend,
         |k, x, y| line(&coords[4 * k..], rdist[k], aa[k], x, y),
     );
 }
 
 /// The kernels that take `(width, height, a, n, coords, aa_widths, colors)`.
-fn shapes(a: &Args, symbol: &str, cover: impl Fn(&[f32], f32, f32, f32) -> Cover + Sync) {
+/// With `tiled`, the tile index follows at positions 7 and 8.
+fn shapes(
+    a: &Args,
+    symbol: &str,
+    tiled: bool,
+    cover: impl Fn(&[f32], f32, f32, f32) -> Cover + Sync,
+) {
     let height = a.int(1) as usize;
     let n = a.int(3) as usize;
     let coords = a.input::<f32>(4);
     let aa = a.input::<f32>(5);
     let colors = a.input::<f32>(6);
+    let (tiles, items) = if tiled {
+        (a.input::<i32>(7).to_vec(), a.input::<i32>(8).to_vec())
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    let index = tiled.then(|| Tiles::of(&tiles, &items));
     let mut image = a.output::<f32>(2);
     let per = coords_per(symbol);
     let blend = if symbol == "ellipses" {
@@ -350,6 +424,7 @@ fn shapes(a: &Args, symbol: &str, cover: impl Fn(&[f32], f32, f32, f32) -> Cover
         height,
         n,
         &colors,
+        index,
         blend,
         |k, x, y| cover(&coords[per * k..], aa[k], x, y),
     );
@@ -357,27 +432,37 @@ fn shapes(a: &Args, symbol: &str, cover: impl Fn(&[f32], f32, f32, f32) -> Cover
 
 /// `rects(int width, int height, float* a, int nlines, float4* coords, float* aa_widths, float2* colors)`.
 fn rects(a: &Args) {
-    shapes(a, "rects", rect)
+    shapes(a, "rects", false, rect)
 }
 
 /// `circles(int width, int height, float* a, int nlines, float* coords, float* aa_widths, float2* colors)`.
 fn circles(a: &Args) {
-    shapes(a, "circles", circle)
+    shapes(a, "circles", false, circle)
 }
 
 /// `triangles(int width, int height, float* a, int nlines, float2* coords, float* aa_widths, float2* colors)`.
 fn triangles(a: &Args) {
-    shapes(a, "triangles", triangle)
+    shapes(a, "triangles", false, triangle)
+}
+
+/// `triangles_tiled(…, int* tiles, int* items)`: [`triangles`] over a tile index.
+fn triangles_tiled(a: &Args) {
+    shapes(a, "triangles", true, triangle)
 }
 
 /// `mesh_triangles(int width, int height, float* a, int nlines, float2* coords, float* aa_widths, float2* colors)`.
 fn mesh_triangles(a: &Args) {
-    shapes(a, "mesh_triangles", mesh_triangle)
+    shapes(a, "mesh_triangles", false, mesh_triangle)
+}
+
+/// `mesh_triangles_tiled(…, int* tiles, int* items)`: [`mesh_triangles`] over a tile index.
+fn mesh_triangles_tiled(a: &Args) {
+    shapes(a, "mesh_triangles", true, mesh_triangle)
 }
 
 /// `ellipses(int width, int height, float* a, int nlines, float2* coords, float* aa_widths, float2* colors)`.
 fn ellipses(a: &Args) {
-    shapes(a, "ellipses", ellipse)
+    shapes(a, "ellipses", false, ellipse)
 }
 
 /// Where sprite `coord = [x, y, w, h]` (starting at `ipixel` in the pixel

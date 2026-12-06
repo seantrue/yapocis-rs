@@ -13107,7 +13107,7 @@
       "name": "graphics",
       "variant": "default",
       "id": "graphics",
-      "interface_text": "interface graphics {\n    # Kernels have aliases for running on resident buffers\n    kernel lines(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    extension res of lines(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    kernel rects(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of rects(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel circles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of circles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    # Triangles of a mesh (a triangulated polygon), with a top-left fill rule: a pixel on\n    # an edge shared by two triangles belongs to only one of them\n    kernel mesh_triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of mesh_triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel ellipses(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of ellipses(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel composite(width_of a, height_of a, inout float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    extension res of composite(width_of a, height_of a, resident float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n};\n",
+      "interface_text": "interface graphics {\n    # Kernels have aliases for running on resident buffers\n    kernel lines(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    extension res of lines(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    kernel rects(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of rects(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel circles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of circles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    # Triangles of a mesh (a triangulated polygon), with a top-left fill rule: a pixel on\n    # an edge shared by two triangles belongs to only one of them\n    kernel mesh_triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of mesh_triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel ellipses(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res of ellipses(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel composite(width_of a, height_of a, inout float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    extension res of composite(width_of a, height_of a, resident float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    # The same, over an index of screen tiles (yapocis.lib.kernel_tiling): each pixel loops\n    # over only the shapes that can reach its tile, in drawing order\n    kernel lines_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res of lines_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res of triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel mesh_triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res of mesh_triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n};\n",
       "kernels": [
         {
           "name": "lines",
@@ -13761,6 +13761,353 @@
           "traits": {}
         },
         {
+          "name": "lines_tiled",
+          "symbol": "lines_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "inout",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "distance",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "distance",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [
+            "a"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "triangles_tiled",
+          "symbol": "triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "inout",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [
+            "a"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "mesh_triangles_tiled",
+          "symbol": "mesh_triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "inout",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [
+            "a"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
           "name": "lines_res",
           "symbol": "lines",
           "params": [
@@ -14396,12 +14743,353 @@
             "takes_global_size": false
           },
           "traits": {}
+        },
+        {
+          "name": "lines_tiled_res",
+          "symbol": "lines_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "resident",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "distance",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "distance",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "triangles_tiled_res",
+          "symbol": "triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "resident",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "mesh_triangles_tiled_res",
+          "symbol": "mesh_triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "resident",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
         }
       ],
       "sources": {
         "ocl": {
           "path": "ocl/graphics.cl",
-          "sha256": "72a72741cd39670326d045c1473c5235f09b730f5d39931aedd872832778521a",
+          "sha256": "6108dd8503fb25234a5ce4891fbb28adfc54f985777db456531340a7f070a7ed",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -14412,12 +15100,12 @@
         },
         "metal": {
           "path": "metal/graphics.metal",
-          "sha256": "aeb28bb6161464fb592c9c52ea516e978112f07cd7156e29021c296aa7a32f4d",
+          "sha256": "d05b4c064cfd7b46925c7baef8dda9f814f7b1bb27308919422033055084cd60",
           "build_options": []
         },
         "cuda": {
           "path": "cuda/graphics.cu",
-          "sha256": "d9c14691d09188d324fa810858d2a9899d87272e82dc8dfcc4ce55e9728d3c5d",
+          "sha256": "6d6af4387b2992ada5c0476d02d316ca775d2dd1e8c2bfe4e8e8ae703de1dee8",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -14432,7 +15120,7 @@
       "name": "graphics4",
       "variant": "default",
       "id": "graphics4",
-      "interface_text": "interface graphics4 {\n    # Kernels have extensiones for running on resident buffers\n    kernel lines(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    extension res as lines(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    kernel rects(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as rects(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel circles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as circles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    # Triangles of a mesh (a triangulated polygon), with a top-left fill rule: a pixel on\n    # an edge shared by two triangles belongs to only one of them\n    kernel mesh_triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as mesh_triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel ellipses(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as ellipses(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel composite(width_of a, height_of a, inout float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    extension res as composite(width_of a, height_of a, resident float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n};\n",
+      "interface_text": "interface graphics4 {\n    # Kernels have extensiones for running on resident buffers\n    kernel lines(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    extension res as lines(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    kernel rects(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as rects(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel circles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as circles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    # Triangles of a mesh (a triangulated polygon), with a top-left fill rule: a pixel on\n    # an edge shared by two triangles belongs to only one of them\n    kernel mesh_triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as mesh_triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel ellipses(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as ellipses(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel composite(width_of a, height_of a, inout float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    extension res as composite(width_of a, height_of a, resident float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    # The same, over an index of screen tiles (yapocis.lib.kernel_tiling): each pixel loops\n    # over only the shapes that can reach its tile, in drawing order\n    kernel lines_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as lines_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel mesh_triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as mesh_triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n};\n",
       "kernels": [
         {
           "name": "lines",
@@ -15086,6 +15774,353 @@
           "traits": {}
         },
         {
+          "name": "lines_tiled",
+          "symbol": "lines_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "inout",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "distance",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "distance",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [
+            "a"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "triangles_tiled",
+          "symbol": "triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "inout",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [
+            "a"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "mesh_triangles_tiled",
+          "symbol": "mesh_triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "inout",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [
+            "a"
+          ],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
           "name": "lines_res",
           "symbol": "lines",
           "params": [
@@ -15721,12 +16756,353 @@
             "takes_global_size": false
           },
           "traits": {}
+        },
+        {
+          "name": "lines_tiled_res",
+          "symbol": "lines_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "resident",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "distance",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "distance",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "triangles_tiled_res",
+          "symbol": "triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "resident",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
+        },
+        {
+          "name": "mesh_triangles_tiled_res",
+          "symbol": "mesh_triangles_tiled",
+          "params": [
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "height_of",
+              "of": "a",
+              "derived": true
+            },
+            {
+              "name": "a",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "resident",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "lines",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "width_of",
+              "of": "lines",
+              "derived": true
+            },
+            {
+              "name": "lines",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "aa_width",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "rcolor",
+              "kind": "buffer",
+              "dtype": "float32",
+              "ctype": "float",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "tiles",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            },
+            {
+              "name": "items",
+              "kind": "buffer",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": "in",
+              "dim": null,
+              "of": null,
+              "derived": false
+            }
+          ],
+          "user_args": [
+            "a",
+            "lines",
+            "aa_width",
+            "rcolor",
+            "tiles",
+            "items"
+          ],
+          "returns": [],
+          "dispatch_size": null,
+          "cuda": {
+            "takes_global_size": false
+          },
+          "traits": {}
         }
       ],
       "sources": {
         "ocl": {
           "path": "ocl/graphics4.cl",
-          "sha256": "2ffeb39db8cbfc3cf672f58c7d08789c67aea44b7749c1f3df6d37a2c9f08e2a",
+          "sha256": "778013ae5a5ffb72cdcc9c446a994532579a07e0763bbd8f322c9ba6a1285389",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -15737,12 +17113,12 @@
         },
         "metal": {
           "path": "metal/graphics4.metal",
-          "sha256": "b1a080759c6e5cfb2774c88420591ed3fe2ce9d6e43637eb2202bb423bdcfb7c",
+          "sha256": "f7ddad771c1d17bf2d79223b50e29b474d42daf761b3624f94a25e0a325f9357",
           "build_options": []
         },
         "cuda": {
           "path": "cuda/graphics4.cu",
-          "sha256": "ca51df165fb6164703b941017487c050c5a0adc9fafbc05aa41c312ac16c85d8",
+          "sha256": "5c0f48a05e5803f4ef125ec47152b16778031a929263aa5f43c075f6534b0f3c",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
