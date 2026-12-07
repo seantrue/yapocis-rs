@@ -23,6 +23,9 @@ pub const KERNELS: super::Table = &[
     ("lines_tiled", lines_tiled),
     ("triangles_tiled", triangles_tiled),
     ("mesh_triangles_tiled", mesh_triangles_tiled),
+    ("rects_tiled", rects_tiled),
+    ("circles_tiled", circles_tiled),
+    ("ellipses_tiled", ellipses_tiled),
 ];
 
 // ---------------------------------------------------------------------------
@@ -435,9 +438,19 @@ fn rects(a: &Args) {
     shapes(a, "rects", false, rect)
 }
 
+/// `rects_tiled(…, int* tiles, int* items)`: [`rects`] over a tile index.
+fn rects_tiled(a: &Args) {
+    shapes(a, "rects", true, rect)
+}
+
 /// `circles(int width, int height, float* a, int nlines, float* coords, float* aa_widths, float2* colors)`.
 fn circles(a: &Args) {
     shapes(a, "circles", false, circle)
+}
+
+/// `circles_tiled(…, int* tiles, int* items)`: [`circles`] over a tile index.
+fn circles_tiled(a: &Args) {
+    shapes(a, "circles", true, circle)
 }
 
 /// `triangles(int width, int height, float* a, int nlines, float2* coords, float* aa_widths, float2* colors)`.
@@ -463,6 +476,11 @@ fn mesh_triangles_tiled(a: &Args) {
 /// `ellipses(int width, int height, float* a, int nlines, float2* coords, float* aa_widths, float2* colors)`.
 fn ellipses(a: &Args) {
     shapes(a, "ellipses", false, ellipse)
+}
+
+/// `ellipses_tiled(…, int* tiles, int* items)`: [`ellipses`] over a tile index.
+fn ellipses_tiled(a: &Args) {
+    shapes(a, "ellipses", true, ellipse)
 }
 
 /// Where sprite `coord = [x, y, w, h]` (starting at `ipixel` in the pixel

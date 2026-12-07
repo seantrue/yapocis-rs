@@ -26,6 +26,7 @@ pub mod paths;
 pub mod pil;
 pub mod resnet50;
 pub mod simplex;
+pub mod stamps;
 pub mod truetrace;
 #[cfg(feature = "text")]
 pub mod typeset;

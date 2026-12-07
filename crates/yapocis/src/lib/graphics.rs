@@ -377,6 +377,10 @@ pub(crate) struct Flat<'f> {
     /// `color_width` values a shape
     pub colors: &'f [f32],
     pub color_width: usize,
+    /// stamps only: the atlas, `(cells, side, side)`, passed whole to every chunk
+    pub atlas: Option<(&'f [f32], [usize; 3])>,
+    /// the shapes' boxes, when [`shape_boxes`] doesn't know the shape (stamps)
+    pub boxes: Option<&'f [[f64; 4]]>,
 }
 
 /// The drawing engine behind [`Graphics1`] and [`Graphics4`]: holds the compiled
@@ -522,6 +526,51 @@ impl<K: Channels> Engine<K> {
                 aa: &aa,
                 colors: &colors,
                 color_width: K::color_width(),
+                atlas: None,
+                boxes: None,
+            },
+            None,
+            async_exec,
+        )
+    }
+
+    /// Stamps (`yapocis.lib.stamps`): `stamps` rows `[x, y, dx, dy, size, cell]` from `atlas`
+    /// (`(cells, side, side)` coverage), in `style`'s colours.
+    pub fn stamps(
+        &self,
+        target: Target<'_, '_>,
+        stamps: &[[f64; 6]],
+        atlas: &[f32],
+        atlas_shape: [usize; 3],
+        style: &Style<K::Color>,
+        async_exec: bool,
+    ) -> Result<()> {
+        if stamps.is_empty() {
+            return Ok(());
+        }
+        let [cells, side, side2] = atlas_shape;
+        if cells == 0 || side != side2 || atlas.len() != cells * side * side {
+            return Err(Error::Invalid(format!(
+                "stamps: the atlas is (cells, side, side), not {atlas_shape:?} with {} values",
+                atlas.len()
+            )));
+        }
+        let xy = self.device().backend() == Backend::Cuda;
+        let coords = super::stamps::stamp_transforms(stamps, side, xy);
+        let boxes = super::stamps::stamp_boxes(stamps, side, xy);
+        let colors = K::colors_for(style, stamps.len())?;
+        self.draw_flat(
+            "stamps",
+            target,
+            Flat {
+                coords: &coords,
+                width: super::stamps::KERNEL_WIDTH,
+                widths: None,
+                aa: &[],
+                colors: &colors,
+                color_width: K::color_width(),
+                atlas: Some((atlas, atlas_shape)),
+                boxes: Some(&boxes),
             },
             None,
             async_exec,
@@ -543,14 +592,27 @@ impl<K: Channels> Engine<K> {
         async_exec: bool,
     ) -> Result<()> {
         let n = f.coords.len() / f.width.max(1);
-        let tiled_shape = matches!(shape, "lines" | "triangles" | "mesh_triangles");
+        let tiled_shape = matches!(
+            shape,
+            "lines" | "rects" | "circles" | "triangles" | "mesh_triangles" | "ellipses" | "stamps"
+        );
         if !tiled_shape || n < self.tiling.min_shapes {
             let resident = matches!(target, Target::Resident(_));
             return self.run_part(shape, target, &f, 0..n, None, resident, global, async_exec);
         }
         let shape_of = target.shape();
         let extent = shape_of[0].max(*shape_of.get(1).unwrap_or(&1));
-        let boxes = shape_boxes(f.coords, f.width, shape, f.widths, Some(f.aa));
+        let boxes = match f.boxes {
+            Some(b) => b.to_vec(),
+            None => shape_boxes(
+                f.coords,
+                f.width,
+                shape,
+                f.widths,
+                Some(f.aa),
+                Some((f.colors, f.color_width)),
+            ),
+        };
         let chunk = self.tiling.chunk.max(1);
         let parts: Vec<std::ops::Range<usize>> = (0..n)
             .step_by(chunk)
@@ -621,7 +683,6 @@ impl<K: Channels> Engine<K> {
         let m = part.len();
         let (w, cw) = (f.width, f.color_width);
         let coords = &f.coords[w * part.start..w * part.end];
-        let aa = &f.aa[part.clone()];
         let colors = &f.colors[cw * part.start..cw * part.end];
         let mut kernel = shape.to_string();
         if index.is_some() {
@@ -634,7 +695,11 @@ impl<K: Channels> Engine<K> {
         if let Some(widths) = f.widths {
             args.push((&widths[part.clone()], vec![m]));
         }
-        args.push((aa, vec![m]));
+        match f.atlas {
+            // stamps: the atlas whole, its cells and side from its shape (width_of, height_of)
+            Some((atlas, shape)) => args.push((atlas, shape.to_vec())),
+            None => args.push((&f.aa[part.clone()], vec![m])),
+        }
         args.push((colors, vec![m, cw]));
         let at = args.len();
         let ints: Vec<(usize, &[i32], Vec<usize>)> = match index {
@@ -963,6 +1028,27 @@ impl Graphics4 {
         Ok(Graphics4 {
             engine: Engine::new(device, device.load(entry, source)?),
         })
+    }
+
+    /// `Graphics4.stamps`: stamp `atlas` (`(cells, side, side)` coverage) cells onto the RGBA
+    /// image, rows `[x, y, dx, dy, size, cell]` ([`super::stamps`]), in `style`'s colours
+    /// (opacity in the fourth channel).
+    pub fn stamps(
+        &self,
+        image: &mut ArrayViewMutD<'_, f32>,
+        stamps: &[[f64; 6]],
+        atlas: &[f32],
+        atlas_shape: [usize; 3],
+        style: &Style<[f32; 4]>,
+    ) -> Result<()> {
+        self.engine.stamps(
+            Target::Host(image),
+            stamps,
+            atlas,
+            atlas_shape,
+            style,
+            false,
+        )
     }
 
     pub fn device(&self) -> &Device {

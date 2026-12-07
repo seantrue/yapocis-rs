@@ -205,6 +205,7 @@ __kernel void lines_tiled(int width, int height, READWRITE float4 *a, int neleme
 }
 
 
+
 __kernel void rects(int width, int height, READWRITE float4 *a, int nelements,
                     READONLY float4 *coords, READONLY float *aa_widths, READONLY float4 *colors) {
   size_t i = get_global_id(0);
@@ -249,6 +250,63 @@ __kernel void rects(int width, int height, READWRITE float4 *a, int nelements,
   barrier(CLK_GLOBAL_MEM_FENCE);
 }
 
+
+__kernel void rects_tiled(int width, int height, READWRITE float4 *a, int nelements,
+                    READONLY float4 *coords, READONLY float *aa_widths, READONLY float4 *colors, READONLY int *tiles, READONLY int *items) {
+  size_t i = get_global_id(0);
+  float4 pixel = a[i];
+  int x = X(i);
+  int y = Y(i);
+
+  int tile_size_ = tiles[0];
+  int tile_count_ = tiles[1];
+  int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
+  int item_end_ = tiles[3 + tile_];
+  int at_ = 0;
+  for (int item_ = tiles[2 + tile_]; item_ < item_end_; item_++) {
+      int shape_ = items[item_];
+      coords += shape_ - at_;
+      aa_widths += shape_ - at_;
+      colors += shape_ - at_;
+      at_ = shape_ + 1;
+    float4 region = *coords++;
+    float aa_width = *aa_widths++;
+    float4 rgba = *colors++;
+
+    float l = min(region.x, region.z);
+    float b = min(region.y, region.w);
+    float r = max(region.x, region.z);
+    float t = max(region.y, region.w);
+
+    bool inside = (l <= x && x <= r && b <= y && y <= t);
+
+    if (aa_width > 0.0f && inside) {
+      // Anti-aliased edges using distance to nearest edge
+      float dist_l = (float)x - l;
+      float dist_r = r - (float)x;
+      float dist_b = (float)y - b;
+      float dist_t = t - (float)y;
+      float edge_dist = min(min(dist_l, dist_r), min(dist_b, dist_t));
+
+      float blend_t = smoothstep(0.0f, aa_width, edge_dist);
+      // Porter-Duff "over" compositing with edge blending
+      float effective_alpha = blend_t * rgba.s3;
+      float3 rgb = rgba.s012 * effective_alpha + pixel.s012 * (1.0f - effective_alpha);
+      float alpha = effective_alpha + pixel.s3 * (1.0f - effective_alpha);
+      pixel = (float4)(rgb, alpha);
+    } else if (inside) {
+      // Hard edge - Porter-Duff "over" compositing
+      float3 rgb = rgba.s012 * rgba.s3 + pixel.s012 * (1.0f - rgba.s3);
+      float alpha = rgba.s3 + pixel.s3 * (1.0f - rgba.s3);
+      pixel = (float4)(rgb, alpha);
+    }
+  }
+  a[i] = pixel;
+  barrier(CLK_GLOBAL_MEM_FENCE);
+}
+
+
+
 __kernel void circles(int width, int height, READWRITE float4 *a, int nelements,
                       READONLY float *coords, READONLY float *aa_widths, READONLY float4 *colors) {
   size_t i = get_global_id(0);
@@ -289,6 +347,59 @@ __kernel void circles(int width, int height, READWRITE float4 *a, int nelements,
   a[i] = pixel;
   barrier(CLK_GLOBAL_MEM_FENCE);
 }
+
+
+__kernel void circles_tiled(int width, int height, READWRITE float4 *a, int nelements,
+                      READONLY float *coords, READONLY float *aa_widths, READONLY float4 *colors, READONLY int *tiles, READONLY int *items) {
+  size_t i = get_global_id(0);
+  float4 pixel = a[i];
+  int x = X(i);
+  int y = Y(i);
+
+  float2 point = (float2)((float)x, (float)y);
+  int tile_size_ = tiles[0];
+  int tile_count_ = tiles[1];
+  int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
+  int item_end_ = tiles[3 + tile_];
+  int at_ = 0;
+  for (int item_ = tiles[2 + tile_]; item_ < item_end_; item_++) {
+      int shape_ = items[item_];
+      coords += 3 * (shape_ - at_);
+      aa_widths += shape_ - at_;
+      colors += shape_ - at_;
+      at_ = shape_ + 1;
+    float cx = *coords++;
+    float cy = *coords++;
+    float radius = *coords++;
+    float aa_width = *aa_widths++;
+    float4 rgba = *colors++;
+    float2 center = (float2)(cx, cy);
+    float dist = sqrt(dxdy2(center, point));
+
+    if (aa_width > 0.0f) {
+      // Anti-aliased edge using smoothstep
+      float edge_outer = radius + aa_width;
+      float edge_inner = radius - aa_width;
+      float t = smoothstep(edge_outer, edge_inner, dist);
+      // Porter-Duff "over" compositing with edge blending
+      float effective_alpha = t * rgba.s3;
+      float3 rgb = rgba.s012 * effective_alpha + pixel.s012 * (1.0f - effective_alpha);
+      float alpha = effective_alpha + pixel.s3 * (1.0f - effective_alpha);
+      pixel = (float4)(rgb, alpha);
+    } else {
+      // Hard edge - Porter-Duff "over" compositing
+      bool inside = (dist <= radius);
+      if (inside) {
+        float3 rgb = rgba.s012 * rgba.s3 + pixel.s012 * (1.0f - rgba.s3);
+        float alpha = rgba.s3 + pixel.s3 * (1.0f - rgba.s3);
+        pixel = (float4)(rgb, alpha);
+      }
+    }
+  }
+  a[i] = pixel;
+  barrier(CLK_GLOBAL_MEM_FENCE);
+}
+
 
 #define signex(p1, p2, p3)                                                       ((p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y))
 
@@ -554,6 +665,7 @@ __kernel void mesh_triangles_tiled(int width, int height, READWRITE float4 *a, i
 
 
 // (x-h)^2/a^2 + (y-k)^2/b^2 <= 1
+
 __kernel void ellipses(int width, int height, READWRITE float4 *a, int nelements,
                        READONLY float4 *coords, READONLY float *aa_widths, READONLY float4 *colors) {
   size_t i = get_global_id(0);
@@ -598,6 +710,62 @@ __kernel void ellipses(int width, int height, READWRITE float4 *a, int nelements
   barrier(CLK_GLOBAL_MEM_FENCE);
 }
 
+
+__kernel void ellipses_tiled(int width, int height, READWRITE float4 *a, int nelements,
+                       READONLY float4 *coords, READONLY float *aa_widths, READONLY float4 *colors, READONLY int *tiles, READONLY int *items) {
+  size_t i = get_global_id(0);
+  float4 pixel = a[i];
+  int x = X(i);
+  int y = Y(i);
+  float2 point = (float2)((float)x, (float)y);
+  int tile_size_ = tiles[0];
+  int tile_count_ = tiles[1];
+  int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
+  int item_end_ = tiles[3 + tile_];
+  int at_ = 0;
+  for (int item_ = tiles[2 + tile_]; item_ < item_end_; item_++) {
+      int shape_ = items[item_];
+      coords += shape_ - at_;
+      aa_widths += shape_ - at_;
+      colors += shape_ - at_;
+      at_ = shape_ + 1;
+    float4 center_axes = *coords++;
+    float aa_width = *aa_widths++;
+    float4 rgba = *colors++;
+
+    float2 center = (float2)(center_axes.s0,center_axes.s1);
+    float2 axes = (float2)(center_axes.s2,center_axes.s3);
+    float2 delta = (point - center) / axes;
+    float d = length(delta);
+
+    if (aa_width > 0.0f) {
+      // Anti-aliased edge using smoothstep
+      // d < 1: inside, d = 1: on boundary, d > 1: outside
+      float avg_radius = (axes.x + axes.y) * 0.5f;
+      float dist_to_edge = (d - 1.0f) * avg_radius;
+      float edge_outer = aa_width;
+      float edge_inner = -aa_width;
+      float t = smoothstep(edge_outer, edge_inner, dist_to_edge);
+      // Porter-Duff "over" compositing with edge blending
+      float effective_alpha = t * rgba.s3;
+      float3 rgb = rgba.s012 * effective_alpha + pixel.s012 * (1.0f - effective_alpha);
+      float alpha = effective_alpha + pixel.s3 * (1.0f - effective_alpha);
+      pixel = (float4)(rgb, alpha);
+    } else {
+      // Hard edge - Porter-Duff "over" compositing
+      bool inside = (d <= 1.0f);
+      if (inside) {
+        float3 rgb = rgba.s012 * rgba.s3 + pixel.s012 * (1.0f - rgba.s3);
+        float alpha = rgba.s3 + pixel.s3 * (1.0f - rgba.s3);
+        pixel = (float4)(rgb, alpha);
+      }
+    }
+  }
+  a[i] = pixel;
+  barrier(CLK_GLOBAL_MEM_FENCE);
+}
+
+
 __kernel void composite(int width, int height, READWRITE float4 *a, int nelements,
                         READONLY int4 *coords, READWRITE float4 *pixels,
                         READONLY int *ipixels, int npixels) {
@@ -632,3 +800,126 @@ __kernel void composite(int width, int height, READWRITE float4 *a, int nelement
   a[i] = pixel;
   barrier(CLK_GLOBAL_MEM_FENCE);
 }
+
+// stamps: coverage masks from an atlas (cells x side x side, row-major, 0..1), each turned,
+// scaled and placed at a sub-pixel centre, sampled bilinearly, painted in its colour (opacity
+// in w). coords: 7 floats a stamp (p0, p1, a00, a01, a10, a11, cell).
+
+__kernel void stamps(int width, int height, READWRITE float4 *a, int nelements,
+                     READONLY float *coords, READONLY float *atlas, int cells, int side,
+                     READONLY float4 *colors) {
+  size_t i = get_global_id(0);
+  float4 pixel = a[i];
+  int x = X(i);
+  int y = Y(i);
+  // Atlas texel coordinates of a pixel: u = a00 * d0 + a01 * d1 + half_side (column),
+  // v = a10 * d0 + a11 * d1 + half_side (row), d the pixel minus the stamp's centre, in the
+  // kernel's axes (yapocis.lib.stamps.stamp_transforms computes the coefficients).
+  float side_f = (float)side;
+  float half_side = (side_f - 1.0f) * 0.5f;
+  for (int ielement = 0; ielement < nelements; ielement++) {
+    float p0 = *coords++;
+    float p1 = *coords++;
+    float a00 = *coords++;
+    float a01 = *coords++;
+    float a10 = *coords++;
+    float a11 = *coords++;
+    float cell = *coords++;
+    float4 rgba = *colors++;
+    float d0 = (float)x - p0;
+    float d1 = (float)y - p1;
+    float u = a00 * d0 + a01 * d1 + half_side;
+    float v = a10 * d0 + a11 * d1 + half_side;
+    // beyond the cell and its one-texel ramp to 0, or not a number: the pixel is unchanged
+    if (!(u > -1.0f && u < side_f && v > -1.0f && v < side_f)) continue;
+    if (!(cell >= 0.0f && cell < (float)cells)) continue;
+    int base = (int)cell * side * side;
+    float u0 = floor(u);
+    float v0 = floor(v);
+    float fu = u - u0;
+    float fv = v - v0;
+    int iu = (int)u0;
+    int iv = (int)v0;
+    // bilinear, texels outside the cell 0
+    float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * side + iu] : 0.0f;
+    float t01 = (iv >= 0 && iu + 1 < side) ? atlas[base + iv * side + iu + 1] : 0.0f;
+    float t10 = (iv + 1 < side && iu >= 0) ? atlas[base + (iv + 1) * side + iu] : 0.0f;
+    float t11 = (iv + 1 < side && iu + 1 < side) ? atlas[base + (iv + 1) * side + iu + 1] : 0.0f;
+    float top = t00 * (1.0f - fu) + t01 * fu;
+    float bottom = t10 * (1.0f - fu) + t11 * fu;
+    float coverage = top * (1.0f - fv) + bottom * fv;
+    // Porter-Duff "over" with the stamp's colour at coverage x its opacity
+    float alpha = coverage * rgba.w;
+    pixel.x = rgba.x * alpha + pixel.x * (1.0f - alpha);
+    pixel.y = rgba.y * alpha + pixel.y * (1.0f - alpha);
+    pixel.z = rgba.z * alpha + pixel.z * (1.0f - alpha);
+    pixel.w = alpha + pixel.w * (1.0f - alpha);
+  }
+  a[i] = pixel;
+  barrier(CLK_GLOBAL_MEM_FENCE);
+}
+
+
+__kernel void stamps_tiled(int width, int height, READWRITE float4 *a, int nelements,
+                     READONLY float *coords, READONLY float *atlas, int cells, int side,
+                     READONLY float4 *colors, READONLY int *tiles, READONLY int *items) {
+  size_t i = get_global_id(0);
+  float4 pixel = a[i];
+  int x = X(i);
+  int y = Y(i);
+  // Atlas texel coordinates of a pixel: u = a00 * d0 + a01 * d1 + half_side (column),
+  // v = a10 * d0 + a11 * d1 + half_side (row), d the pixel minus the stamp's centre, in the
+  // kernel's axes (yapocis.lib.stamps.stamp_transforms computes the coefficients).
+  float side_f = (float)side;
+  float half_side = (side_f - 1.0f) * 0.5f;
+  int tile_size_ = tiles[0];
+  int tile_count_ = tiles[1];
+  int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
+  int item_end_ = tiles[3 + tile_];
+  int at_ = 0;
+  for (int item_ = tiles[2 + tile_]; item_ < item_end_; item_++) {
+      int shape_ = items[item_];
+      coords += 7 * (shape_ - at_);
+      colors += shape_ - at_;
+      at_ = shape_ + 1;
+    float p0 = *coords++;
+    float p1 = *coords++;
+    float a00 = *coords++;
+    float a01 = *coords++;
+    float a10 = *coords++;
+    float a11 = *coords++;
+    float cell = *coords++;
+    float4 rgba = *colors++;
+    float d0 = (float)x - p0;
+    float d1 = (float)y - p1;
+    float u = a00 * d0 + a01 * d1 + half_side;
+    float v = a10 * d0 + a11 * d1 + half_side;
+    // beyond the cell and its one-texel ramp to 0, or not a number: the pixel is unchanged
+    if (!(u > -1.0f && u < side_f && v > -1.0f && v < side_f)) continue;
+    if (!(cell >= 0.0f && cell < (float)cells)) continue;
+    int base = (int)cell * side * side;
+    float u0 = floor(u);
+    float v0 = floor(v);
+    float fu = u - u0;
+    float fv = v - v0;
+    int iu = (int)u0;
+    int iv = (int)v0;
+    // bilinear, texels outside the cell 0
+    float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * side + iu] : 0.0f;
+    float t01 = (iv >= 0 && iu + 1 < side) ? atlas[base + iv * side + iu + 1] : 0.0f;
+    float t10 = (iv + 1 < side && iu >= 0) ? atlas[base + (iv + 1) * side + iu] : 0.0f;
+    float t11 = (iv + 1 < side && iu + 1 < side) ? atlas[base + (iv + 1) * side + iu + 1] : 0.0f;
+    float top = t00 * (1.0f - fu) + t01 * fu;
+    float bottom = t10 * (1.0f - fu) + t11 * fu;
+    float coverage = top * (1.0f - fv) + bottom * fv;
+    // Porter-Duff "over" with the stamp's colour at coverage x its opacity
+    float alpha = coverage * rgba.w;
+    pixel.x = rgba.x * alpha + pixel.x * (1.0f - alpha);
+    pixel.y = rgba.y * alpha + pixel.y * (1.0f - alpha);
+    pixel.z = rgba.z * alpha + pixel.z * (1.0f - alpha);
+    pixel.w = alpha + pixel.w * (1.0f - alpha);
+  }
+  a[i] = pixel;
+  barrier(CLK_GLOBAL_MEM_FENCE);
+}
+
