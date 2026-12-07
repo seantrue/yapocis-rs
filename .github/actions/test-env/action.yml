@@ -13,6 +13,12 @@ inputs:
   rust-cache-workspaces:
     description: Passed to Swatinem/rust-cache (e.g. "bindings/python" or "a -> target")
     default: ""
+  rust-cache-save-if:
+    description: >-
+      Passed to Swatinem/rust-cache's save-if. By default only main saves: a pull request's cache
+      is invisible to main and to other pull requests, and its ~850 MB count against the
+      repository's 10 GB cache quota, where they can evict main's.
+    default: ${{ github.ref == 'refs/heads/main' }}
   python:
     description: Install uv (with its cache) and maturin
     default: "true"
@@ -110,6 +116,7 @@ runs:
       uses: Swatinem/rust-cache@v2
       with:
         workspaces: ${{ inputs.rust-cache-workspaces }}
+        save-if: ${{ inputs.rust-cache-save-if }}
     - if: inputs.rust == 'true'
       uses: taiki-e/install-action@v2
       with:
