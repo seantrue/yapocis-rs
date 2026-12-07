@@ -17,6 +17,12 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-07 — Round shapes over screen tiles, and stamps (Claude Opus 5.5)
+
+**Asked:** the maintainer's "OK. Time to integrate." for Virtual Impressionist's brush-dab pointillism, carried from Yapocis3 (88bfead) into the Rust runtime.
+
+**What Claude did.** The bundle re-exported from Yapocis3's `feat/graphics-tiles-round` (`bundle/SOURCE`; `scripts/check-bundle.sh` reports it up to date): rects, circles and ellipses over the screen-tile index, and graphics4's `stamps`. The port: `lib/graphics.rs` and `lib/kernel_tiling.rs` route the round shapes through the tiles (~180 LOC changed), `lib/stamps.rs` (~78 LOC) packs rows and atlas for `Graphics::stamps`, and the CPU kernels (`yapocis-rt` `cpu/kernels/graphics.rs`, `graphics4.rs`, ~115 LOC). Tests: `tests/graphics_tiles.rs` extended (~140 LOC); 4 pass. `cargo clippy -D warnings` on this Mac reports four findings in `yapocis-rt/src/device.rs`, a file this change doesn't touch; not investigated.
+
 ### 2026-12-06 — Shapes drawn over screen tiles, in chunks (Claude Opus 5.5)
 
 **Asked for.** Draw Shapes spent 41 s of a 49 s Pointillism render drawing 394,448 small triangles: every pixel's work item looped over every triangle. The maintainer: "This seems like time to fold in the bounding box optimization?" (#29's box skip was already in, and only made each test cheaper), then "do the tiling in yapocis3 and yapocis-rs", and, correcting the plan, "draw shapes should run in batches, not in single call per shape … Run in chunks, not the whole list at once."

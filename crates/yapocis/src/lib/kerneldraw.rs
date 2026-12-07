@@ -706,6 +706,8 @@ impl<K: Channels> Engine<K> {
                 aa: &style.aa,
                 colors: &style.colors,
                 color_width: cw,
+                atlas: None,
+                boxes: None,
             },
             global,
             async_exec,

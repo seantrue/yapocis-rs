@@ -1,15 +1,21 @@
-//! `yapocis.lib.kernel_tiling`: screen tiles for the shape kernels, so each pixel tests
-//! only the shapes that can reach it, and shapes drawn in chunks.
+//! `yapocis.lib.kernel_tiling`: screen tiles for the shape kernels (lines, rects, circles,
+//! triangles, mesh triangles, ellipses), so each pixel tests only the shapes that can reach
+//! it, and shapes drawn in chunks.
 //!
-//! The shape kernels run one work item per pixel, and each loops over every shape, skipping
-//! those whose bounding box it is outside. A `_tiled` kernel takes, with the same shape
-//! arrays, an index of the shapes that can reach each square tile of pixels, in drawing
-//! order (`tiles = [size, count, start_0, …, start_{count²}]`, `items`), and a pixel loops
-//! over its tile's list. Every pixel meets the shapes that draw it in the same order, so
-//! the pixels are the plain kernel's, bit for bit; the boxes here are wider than the
-//! kernels' own, and a shape with a non-finite box (which no box test skips) goes in every
-//! tile. Tiles form a square grid covering the image's longer side, which serves either
-//! pixel order. The index is built as the Python module builds it.
+//! The shape kernels run one work item per pixel, and each loops over every shape. A
+//! `_tiled` kernel takes, with the same shape arrays, an index of the shapes that can reach
+//! each square tile of pixels, in drawing order (`tiles = [size, count, start_0, …,
+//! start_{count²}]`, `items`), and a pixel loops over its tile's list. Every pixel meets the
+//! shapes that change it in the same order, so the pixels are the plain kernel's, bit for
+//! bit: the boxes here are wider than the pixels a kernel changes, and a shape that could
+//! change pixels beyond any box (see [`shape_boxes`]) goes in every tile. Tiles form a
+//! square grid covering the image's longer side, which serves either pixel order. The index
+//! is built as the Python module builds it.
+//!
+//! One exception, as in Python: an antialiased circle or ellipse blends every pixel of the
+//! image, by a weight of exactly 0 outside its edge, which leaves a finite pixel as it was
+//! but turns -0.0 into +0.0 and an infinite pixel into NaN. The tiled kernels skip that blend
+//! beyond the shape's box, so pixels holding -0.0 or ±inf before the draw can differ there.
 
 /// Pixels on a tile's side.
 pub const TILE_SIZE: usize = 16;
@@ -47,47 +53,92 @@ impl Tiling {
 }
 
 /// Each shape's box in the kernel's coordinates: `[lo0, hi0, lo1, hi1]`. `flat` holds
-/// `per` values a shape in kernel order. The kernels' skip box (triangles: corners' box
-/// widened by 1; lines: by half the width + 0.5, the antialiased edge and 1), widened by
-/// one more pixel for float32 rounding in the kernel.
+/// `per` values a shape in kernel order; `colors` its colours, `color_width` a shape. The box
+/// holds every pixel the kernel can change, widened by one more pixel (and a relative margin
+/// for circles and ellipses) for float32 rounding in the kernel:
+///
+/// - triangles, mesh triangles: the kernels' skip box, the corners' box widened by 1;
+/// - lines: by half the width + 0.5, the antialiased edge and 1;
+/// - rects: the rectangle (the kernel changes only pixels inside it);
+/// - circles: the centre ± |radius| + the antialiased edge;
+/// - ellipses: the centre ± |axis| + twice the antialiased edge.
+///
+/// A NaN box puts the shape in every tile: any non-finite value, and, since an antialiased
+/// circle or ellipse blends every pixel (by a weight of exactly 0 outside its edge), such a
+/// shape with a non-finite colour, or an antialiased ellipse whose axes are not both
+/// positive. As `yapocis.lib.kernel_tiling.shape_boxes` builds them.
 pub fn shape_boxes(
     flat: &[f32],
     per: usize,
     shape: &str,
     widths: Option<&[f32]>,
     aa_widths: Option<&[f32]>,
+    colors: Option<(&[f32], usize)>,
 ) -> Vec<[f64; 4]> {
     let n = flat.len() / per.max(1);
+    // numpy's maximum propagates NaN
+    let aa_on = |k: usize| {
+        let a = aa_widths.map_or(0.0, |a| a[k] as f64);
+        if a.is_nan() {
+            f64::NAN
+        } else {
+            a.max(0.0)
+        }
+    };
+    let aa_of = |k: usize| aa_widths.map_or(0.0, |a| a[k] as f64);
     (0..n)
         .map(|k| {
             let c = &flat[per * k..per * (k + 1)];
-            let reach = match shape {
-                "lines" => {
-                    let w = widths.map_or(1.0, |w| w[k] as f64);
-                    let aa = aa_widths.map_or(0.0, |a| a[k] as f64);
-                    w * 0.5 + 0.5 + aa.max(0.0) + 1.0
-                }
-                _ => 1.0,
-            } + 1.0;
-            // numpy's min/max propagate NaN; f64::min would drop it
-            let span = |start: usize| {
-                let mut lo = c[start] as f64;
-                let mut hi = lo;
-                for v in c.iter().skip(start).step_by(2) {
-                    let v = *v as f64;
-                    if v.is_nan() || lo.is_nan() {
-                        lo = f64::NAN;
-                        hi = f64::NAN;
+            match shape {
+                "circles" | "ellipses" => {
+                    let v = |i: usize| c[i] as f64;
+                    let (r0, r1, mut edge) = if shape == "circles" {
+                        (v(2).abs(), v(2).abs(), aa_on(k))
                     } else {
-                        lo = lo.min(v);
-                        hi = hi.max(v);
+                        let bad = aa_of(k) > 0.0 && !(v(2) > 0.0 && v(3) > 0.0);
+                        let e = if bad { f64::NAN } else { 2.0 * aa_on(k) };
+                        (v(2).abs(), v(3).abs(), e)
+                    };
+                    if let Some((col, w)) = colors {
+                        let finite = col[w * k..w * (k + 1)].iter().all(|x| x.is_finite());
+                        if aa_of(k) > 0.0 && !finite {
+                            edge = f64::NAN;
+                        }
                     }
+                    let margin = 2.0 + 1e-5 * (v(0).abs() + v(1).abs() + r0 + r1);
+                    let (e0, e1) = (r0 + edge + margin, r1 + edge + margin);
+                    [v(0) - e0, v(0) + e0, v(1) - e1, v(1) + e1]
                 }
-                (lo, hi)
-            };
-            let (lo0, hi0) = span(0);
-            let (lo1, hi1) = span(1);
-            [lo0 - reach, hi0 + reach, lo1 - reach, hi1 + reach]
+                _ => {
+                    let reach = match shape {
+                        "lines" => {
+                            let w = widths.map_or(1.0, |w| w[k] as f64);
+                            w * 0.5 + 0.5 + aa_on(k) + 1.0
+                        }
+                        "rects" => 0.0,
+                        _ => 1.0,
+                    } + 1.0;
+                    // numpy's min/max propagate NaN; f64::min would drop it
+                    let span = |start: usize| {
+                        let mut lo = c[start] as f64;
+                        let mut hi = lo;
+                        for v in c.iter().skip(start).step_by(2) {
+                            let v = *v as f64;
+                            if v.is_nan() || lo.is_nan() {
+                                lo = f64::NAN;
+                                hi = f64::NAN;
+                            } else {
+                                lo = lo.min(v);
+                                hi = hi.max(v);
+                            }
+                        }
+                        (lo, hi)
+                    };
+                    let (lo0, hi0) = span(0);
+                    let (lo1, hi1) = span(1);
+                    [lo0 - reach, hi0 + reach, lo1 - reach, hi1 + reach]
+                }
+            }
         })
         .collect()
 }
@@ -209,6 +260,7 @@ mod tests {
             &[1.0, 2.0, f32::NAN, 3.0, 4.0, 5.0],
             6,
             "triangles",
+            None,
             None,
             None,
         );

@@ -21,6 +21,11 @@ pub const KERNELS: super::Table = &[
     ("lines_tiled", lines_tiled),
     ("triangles_tiled", triangles_tiled),
     ("mesh_triangles_tiled", mesh_triangles_tiled),
+    ("rects_tiled", rects_tiled),
+    ("circles_tiled", circles_tiled),
+    ("ellipses_tiled", ellipses_tiled),
+    ("stamps", stamps),
+    ("stamps_tiled", stamps_tiled),
 ];
 
 /// Porter-Duff "over": `rgba`'s colour at alpha `alpha` over `pixel`.
@@ -125,9 +130,19 @@ fn rects(a: &Args) {
     shapes(a, "rects", false, rect)
 }
 
+/// `rects_tiled(…, int* tiles, int* items)`: [`rects`] over a tile index.
+fn rects_tiled(a: &Args) {
+    shapes(a, "rects", true, rect)
+}
+
 /// `circles(int width, int height, float4* a, int nelements, float* coords, float* aa_widths, float4* colors)`.
 fn circles(a: &Args) {
     shapes(a, "circles", false, circle)
+}
+
+/// `circles_tiled(…, int* tiles, int* items)`: [`circles`] over a tile index.
+fn circles_tiled(a: &Args) {
+    shapes(a, "circles", true, circle)
 }
 
 /// `triangles(int width, int height, float4* a, int nelements, float2* coords, float* aa_widths, float4* colors)`.
@@ -155,6 +170,11 @@ fn ellipses(a: &Args) {
     shapes(a, "ellipses", false, ellipse)
 }
 
+/// `ellipses_tiled(…, int* tiles, int* items)`: [`ellipses`] over a tile index.
+fn ellipses_tiled(a: &Args) {
+    shapes(a, "ellipses", true, ellipse)
+}
+
 /// `composite(int width, int height, float4* a, int nelements, int4* coords,
 /// float4* pixels, int* ipixels, int npixels)`: composite RGBA sprites.
 fn composite(a: &Args) {
@@ -174,4 +194,80 @@ fn composite(a: &Args) {
             }
         }
     });
+}
+
+/// `stamps(int width, int height, float4* a, int nelements, float* coords, float* atlas,
+/// int cells, int side, float4* colors)`: atlas cells turned, scaled and placed by each
+/// stamp's affine map (p0, p1, a00, a01, a10, a11, cell), sampled bilinearly, painted "over"
+/// at coverage x opacity (yapocis.lib.stamps).
+fn stamps(a: &Args) {
+    stamps_indexed(a, false)
+}
+
+/// `stamps_tiled(…, int* tiles, int* items)`: [`stamps`] over a tile index.
+fn stamps_tiled(a: &Args) {
+    stamps_indexed(a, true)
+}
+
+fn stamps_indexed(a: &Args, tiled: bool) {
+    let height = a.int(1) as usize;
+    let n = a.int(3) as usize;
+    let coords = a.input::<f32>(4);
+    let atlas = a.input::<f32>(5);
+    let cells = a.int(6);
+    let side = a.int(7);
+    let colors = a.input::<f32>(8);
+    let (tiles, items) = if tiled {
+        (a.input::<i32>(9).to_vec(), a.input::<i32>(10).to_vec())
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    let index = tiled.then(|| Tiles::of(&tiles, &items));
+    let mut image = a.output::<f32>(2);
+    draw(
+        &mut image[..4 * a.global_size()],
+        height,
+        n,
+        &colors,
+        index,
+        |k, x, y| stamp(&coords[7 * k..7 * k + 7], &atlas, cells, side, x, y),
+    );
+}
+
+/// One stamp's coverage of kernel pixel (x, y): the kernels' arithmetic, in their order.
+fn stamp(c: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32, y: f32) -> Cover {
+    let side_f = side as f32;
+    let half_side = (side_f - 1.0) * 0.5;
+    let (p0, p1, a00, a01, a10, a11, cell) = (c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
+    let d0 = x - p0;
+    let d1 = y - p1;
+    let u = a00 * d0 + a01 * d1 + half_side;
+    let v = a10 * d0 + a11 * d1 + half_side;
+    if !(u > -1.0 && u < side_f && v > -1.0 && v < side_f) {
+        return Cover::Skip;
+    }
+    if !(cell >= 0.0 && cell < cells as f32) {
+        return Cover::Skip;
+    }
+    let base = cell as i32 * side * side;
+    let u0 = u.floor();
+    let v0 = v.floor();
+    let fu = u - u0;
+    let fv = v - v0;
+    let iu = u0 as i32;
+    let iv = v0 as i32;
+    let tex = |r: i32, col: i32, ok: bool| {
+        if ok {
+            atlas[(base + r * side + col) as usize]
+        } else {
+            0.0
+        }
+    };
+    let t00 = tex(iv, iu, iv >= 0 && iu >= 0);
+    let t01 = tex(iv, iu + 1, iv >= 0 && iu + 1 < side);
+    let t10 = tex(iv + 1, iu, iv + 1 < side && iu >= 0);
+    let t11 = tex(iv + 1, iu + 1, iv + 1 < side && iu + 1 < side);
+    let top = t00 * (1.0 - fu) + t01 * fu;
+    let bottom = t10 * (1.0 - fu) + t11 * fu;
+    Cover::Soft(top * (1.0 - fv) + bottom * fv)
 }

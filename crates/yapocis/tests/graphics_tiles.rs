@@ -1,6 +1,9 @@
 //! Tiled and chunked drawing (`lib::kernel_tiling`) gives the plain kernels' pixels, bit
-//! for bit, on every backend: lines, triangles and mesh triangles, small and big, overlapping
-//! and translucent, hard and antialiased, off the image and (RGBA) with non-finite corners.
+//! for bit, on every backend: every shape kernel (lines, rects, circles, triangles, mesh
+//! triangles, ellipses), small and big, overlapping and translucent, hard and antialiased, off
+//! the image, (RGBA) with non-finite coordinates, degenerate ellipses, and antialiased circles
+//! and ellipses with a NaN colour, which reach every pixel. The images are finite, as
+//! kernel_tiling's one exception requires.
 
 mod common;
 
@@ -28,9 +31,17 @@ impl Rng {
     }
 }
 
+const KINDS: [&str; 6] = [
+    "lines",
+    "rects",
+    "circles",
+    "triangles",
+    "mesh_triangles",
+    "ellipses",
+];
+
 fn shapes(kind: &str, n: usize, seed: u64, nonfinite: bool) -> Vec<Vec<f32>> {
     let mut r = Rng(seed);
-    let k = if kind == "lines" { 2 } else { 3 };
     let mut out: Vec<Vec<f32>> = (0..n)
         .map(|_| {
             let (cx, cy) = (
@@ -38,11 +49,25 @@ fn shapes(kind: &str, n: usize, seed: u64, nonfinite: bool) -> Vec<Vec<f32>> {
                 r.range(-20.0, H as f32 + 20.0),
             );
             let size = if r.next() < 0.05 { 120.0 } else { 6.0 };
-            (0..k)
-                .flat_map(|_| [cx + r.range(-size, size), cy + r.range(-size, size)])
-                .collect()
+            match kind {
+                "circles" => vec![cx, cy, size * r.range(0.5, 1.0)],
+                "ellipses" => vec![cx, cy, size * r.range(0.5, 1.0), size * r.range(0.5, 1.0)],
+                _ => {
+                    let k = if kind.contains("triangles") { 3 } else { 2 };
+                    (0..k)
+                        .flat_map(|_| [cx + r.range(-size, size), cy + r.range(-size, size)])
+                        .collect()
+                }
+            }
         })
         .collect();
+    if kind == "ellipses" {
+        // degenerate axes: zero, negative, mixed
+        out[11][2] = 0.0;
+        out[12][2] = -out[12][2];
+        out[12][3] = -out[12][3];
+        out[13][3] = -out[13][3];
+    }
     if nonfinite {
         out[3][0] = f32::NAN;
         out[7][1] = f32::INFINITY;
@@ -56,12 +81,16 @@ fn draw4(
     coords: &[Vec<f32>],
     aa: f32,
     tiling: Tiling,
+    nan: bool,
 ) -> ArrayD<f32> {
     g.engine.set_tiling(tiling);
     let mut r = Rng(11);
-    let colors: Vec<[f32; 4]> = (0..coords.len())
+    let mut colors: Vec<[f32; 4]> = (0..coords.len())
         .map(|_| [r.next(), r.next(), r.next(), r.range(0.3, 1.0)])
         .collect();
+    if nan {
+        colors.last_mut().unwrap()[0] = f32::NAN;
+    }
     let mut style: Style<[f32; 4]> = Style {
         colors: Some(colors),
         aa_width: Some(aa),
@@ -74,7 +103,10 @@ fn draw4(
     let mut view = image.view_mut();
     match kind {
         "lines" => g.lines(&mut view, coords, &style),
+        "rects" => g.rects(&mut view, coords, &style),
+        "circles" => g.circles(&mut view, coords, &style),
         "triangles" => g.triangles(&mut view, coords, &style),
+        "ellipses" => g.ellipses(&mut view, coords, &style),
         _ => g.mesh_triangles(&mut view, coords, &style),
     }
     .unwrap();
@@ -105,7 +137,10 @@ fn draw1(
     let mut view = image.view_mut();
     match kind {
         "lines" => g.lines(&mut view, coords, &style),
+        "rects" => g.rects(&mut view, coords, &style),
+        "circles" => g.circles(&mut view, coords, &style),
         "triangles" => g.triangles(&mut view, coords, &style),
+        "ellipses" => g.ellipses(&mut view, coords, &style),
         _ => g.mesh_triangles(&mut view, coords, &style),
     }
     .unwrap();
@@ -131,12 +166,16 @@ fn tiled_chunks_equal_plain() {
     for device in devices() {
         let mut g1 = Graphics1::load(&device).unwrap();
         let mut g4 = Graphics4::load(&device).unwrap();
-        for kind in ["lines", "triangles", "mesh_triangles"] {
+        for kind in KINDS {
             for aa in [0.0, 1.0] {
                 let coords = shapes(kind, 900, 7, true);
-                let want = draw4(&mut g4, kind, &coords, aa, Tiling::plain());
+                let want = draw4(&mut g4, kind, &coords, aa, Tiling::plain(), false);
+                assert!(
+                    want.iter().filter(|v| v.is_finite()).count() * 2 > want.len(),
+                    "{kind}: the drawing is mostly NaN"
+                );
                 for chunk in [usize::MAX, 128] {
-                    let got = draw4(&mut g4, kind, &coords, aa, tiled(chunk));
+                    let got = draw4(&mut g4, kind, &coords, aa, tiled(chunk), false);
                     assert!(
                         same(&want, &got),
                         "{:?} graphics4 {kind} aa {aa} chunk {chunk}",
@@ -154,6 +193,19 @@ fn tiled_chunks_equal_plain() {
                     );
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn far_reaching_shapes_go_everywhere() {
+    for device in devices() {
+        let mut g4 = Graphics4::load(&device).unwrap();
+        for kind in ["circles", "ellipses"] {
+            let coords = shapes(kind, 300, 9, false);
+            let want = draw4(&mut g4, kind, &coords, 1.0, Tiling::plain(), true);
+            let got = draw4(&mut g4, kind, &coords, 1.0, tiled(128), true);
+            assert!(same(&want, &got), "{:?} {kind}", device.backend());
         }
     }
 }
@@ -183,5 +235,80 @@ fn display_list_tiled_equals_plain() {
             "{:?}",
             device.backend()
         );
+    }
+}
+
+/// Stamps (`lib::stamps`): random atlas cells, any direction, small and big, off the image,
+/// degenerate (no direction, size 0, NaN centre, no such cell, negative size): tiled and
+/// chunked equal the plain kernel, bit for bit, on every backend; and most pixels are drawn.
+#[test]
+fn stamps_tiled_equal_plain() {
+    const SIDE: usize = 12;
+    let mut r = Rng(23);
+    let atlas: Vec<f32> = (0..3 * SIDE * SIDE).map(|_| r.next()).collect();
+    let mut stamps: Vec<[f64; 6]> = (0..900)
+        .map(|_| {
+            let size = if r.next() < 0.05 {
+                90.0
+            } else {
+                r.range(3.0, 14.0) as f64
+            };
+            [
+                r.range(-15.0, W as f32 + 15.0) as f64,
+                r.range(-15.0, H as f32 + 15.0) as f64,
+                r.range(-1.0, 1.0) as f64,
+                r.range(-1.0, 1.0) as f64,
+                size,
+                (r.next() * 2.999).floor() as f64,
+            ]
+        })
+        .collect();
+    stamps[3][2] = 0.0;
+    stamps[3][3] = 0.0;
+    stamps[5][4] = 0.0;
+    stamps[7][0] = f64::NAN;
+    stamps[9][5] = 7.0;
+    stamps[11][4] = -stamps[11][4];
+    let colors: Vec<[f32; 4]> = (0..stamps.len())
+        .map(|_| [r.next(), r.next(), r.next(), r.range(0.3, 1.0)])
+        .collect();
+    for device in devices() {
+        let mut g4 = Graphics4::load(&device).unwrap();
+        let mut draw = |tiling: Tiling| {
+            g4.engine.set_tiling(tiling);
+            let style: Style<[f32; 4]> = Style {
+                colors: Some(colors.clone()),
+                ..Style::default()
+            };
+            let mut image = ArrayD::<f32>::from_elem(IxDyn(&[H, W, 4]), 0.5);
+            g4.stamps(
+                &mut image.view_mut(),
+                &stamps,
+                &atlas,
+                [3, SIDE, SIDE],
+                &style,
+            )
+            .unwrap();
+            image
+        };
+        let want = draw(Tiling::plain());
+        assert!(want.iter().all(|v| v.is_finite()));
+        let drawn = want
+            .exact_chunks(IxDyn(&[1, 1, 4]))
+            .into_iter()
+            .filter(|p| p.iter().any(|&v| v != 0.5))
+            .count();
+        assert!(
+            drawn * 2 > H * W,
+            "{:?}: {drawn} pixels drawn",
+            device.backend()
+        );
+        for chunk in [usize::MAX, 128] {
+            assert!(
+                same(&want, &draw(tiled(chunk))),
+                "{:?} stamps chunk {chunk}",
+                device.backend()
+            );
+        }
     }
 }
