@@ -17,6 +17,10 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-07 — `bundle/SOURCE` at Yapocis3 #126's merge (Claude Opus 5.5)
+
+The maintainer's "M all, bottom-up, repointing the pins": `bundle/SOURCE` names Yapocis3's merge (2b37711) in place of its branch commit (3 lines).
+
 ### 2026-12-07 — Round shapes over screen tiles, and stamps (Claude Opus 5.5)
 
 **Asked:** the maintainer's "OK. Time to integrate." for Virtual Impressionist's brush-dab pointillism, carried from Yapocis3 (88bfead) into the Rust runtime.
