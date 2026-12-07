@@ -41,6 +41,26 @@ jobs:
         run: scripts/check-hash-gates.sh
       - run: cargo test -p yapocis --lib
       - run: cargo doc -p yapocis --no-deps --features yapocis/ocl,yapocis/cuda,yapocis/rustcpu
+      # Keep last, and always run. rust-cache restores a cache that is not a full match (any
+      # lockfile change) by first deleting every direct child of target/<profile>/deps, build
+      # and .fingerprint whose mtime (stat, symlinks followed) is over a week old. A dependency
+      # restored from the cache keeps the mtime of the run that compiled it, so after a quiet
+      # week a lockfile change rebuilt every dependency (impressionist-rs, 2026-12-07). Touching
+      # those entries here, before rust-cache's post step saves, dates them to this run in the
+      # saved cache. Missing folders are skipped; this step never fails the job.
+      - name: Refresh the cached build artifacts' mtimes
+        if: always()
+        env:
+          TARGETS: target
+        run: |
+          shopt -s nullglob
+          dirs=()
+          for t in $TARGETS; do dirs+=("$t"/*/deps "$t"/*/build "$t"/*/.fingerprint); done
+          if [ ${#dirs[@]} -eq 0 ]; then echo "No target folders to refresh"; exit 0; fi
+          n=$(find "${dirs[@]}" -mindepth 1 -maxdepth 1 | wc -l)
+          find "${dirs[@]}" -mindepth 1 -maxdepth 1 -exec touch -c {} + \
+            || echo "::warning::Refreshing the mtimes failed for some entries"
+          echo "Refreshed $n entries in: ${dirs[*]}"
 
   # The kernel and library tests on the CPU backend (Rust ports of the OpenCL
   # kernels), compared with the fixtures recorded on PoCL's CPU OpenCL device.
@@ -49,13 +69,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The Python bindings are outside the workspace and have their own target folder:
+      # cache both.
       - uses: ./.github/actions/test-env
         with:
           python: "false"
+          rust-cache-workspaces: |
+            .
+            bindings/python
       - run: cargo test --release -p yapocis --features rustcpu
       # The Python bindings (Yapocis3's rustcpu backend) live outside the
       # workspace; keep them compiling against yapocis-rt.
       - run: cargo clippy --manifest-path bindings/python/Cargo.toml -- -D warnings
+      # Keep last, and always run. rust-cache restores a cache that is not a full match (any
+      # lockfile change) by first deleting every direct child of target/<profile>/deps, build
+      # and .fingerprint whose mtime (stat, symlinks followed) is over a week old. A dependency
+      # restored from the cache keeps the mtime of the run that compiled it, so after a quiet
+      # week a lockfile change rebuilt every dependency (impressionist-rs, 2026-12-07). Touching
+      # those entries here, before rust-cache's post step saves, dates them to this run in the
+      # saved cache. Missing folders are skipped; this step never fails the job.
+      - name: Refresh the cached build artifacts' mtimes
+        if: always()
+        env:
+          TARGETS: target bindings/python/target
+        run: |
+          shopt -s nullglob
+          dirs=()
+          for t in $TARGETS; do dirs+=("$t"/*/deps "$t"/*/build "$t"/*/.fingerprint); done
+          if [ ${#dirs[@]} -eq 0 ]; then echo "No target folders to refresh"; exit 0; fi
+          n=$(find "${dirs[@]}" -mindepth 1 -maxdepth 1 | wc -l)
+          find "${dirs[@]}" -mindepth 1 -maxdepth 1 -exec touch -c {} + \
+            || echo "::warning::Refreshing the mtimes failed for some entries"
+          echo "Refreshed $n entries in: ${dirs[*]}"
 
   # The vendored bundle must match what the pinned Python package renders.
   bundle-drift:

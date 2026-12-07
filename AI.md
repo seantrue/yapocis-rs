@@ -17,6 +17,18 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-07 — Rust build cache: save only from main, keep cached artifacts from aging out (Claude Opus 5.5)
+
+**Asked:** the maintainer approved fixes R1 to R3 of the coordinator's research note on why the stack's Rust CI recompiles unchanged dependencies (impressionist-rs rebuilt all 320 of its dependencies four runs in a row on 2026-12-07), with "CP with PRs".
+
+**What changed (~52 LOC of CI YAML).**
+- `.github/actions/test-env/action.yml` (R2, ~7 LOC): a new input `rust-cache-save-if`, passed to `Swatinem/rust-cache`'s `save-if`, defaulting to `${{ github.ref == 'refs/heads/main' }}`. Pull-request caches (~850 MB each) were invisible to main and could evict main's cache. An input rather than a hard-coded value so impressionist-rs and plumcraft, which use this action at `@main`, keep working unchanged and can override it.
+- `.github/workflows/ci.yml` (R1, R3, ~45 LOC): a last step, `if: always()`, in `build` and `rustcpu` that touches every direct child of `target/*/deps`, `target/*/build` and `target/*/.fingerprint` (and `bindings/python/target` in `rustcpu`), skips missing folders and never fails the job. `rustcpu` now caches `bindings/python`'s own target folder too (`rust-cache-workspaces: . / bindings/python`): it has its own `[workspace]` and target, so its dependencies were compiled from nothing every run.
+
+**Checked against rust-cache's source (v2, `src/cleanup.ts`, `restore.ts`, `save.ts`).** The pre-clean on a restore that is not a full match deletes a direct child of a profile's `build`, `.fingerprint` and `deps` when `fs.stat` (symlinks followed) says its mtime is over a week old; that is what the step touches. The note proposed `touch -h`, which would date a symlink itself, not what `stat` reads; the step uses `touch -c` (follows links, creates nothing). In practice those folders hold no symlinks, so the difference is correctness, not effect. `save-if` is read as a lowercased string, empty meaning true.
+
+**Verified.** actionlint on the workflow: one warning, SC2010 in the existing `yapocis-rt under b3` step, also present on main. Both files parse as YAML. The touch script was run on a fake target tree (four entries, a dangling symlink not created) and on an empty folder (exits 0) on macOS; CI runs it with GNU find and touch. **Not verified:** that the touch stops the week-old purge (no cache entry is a week old yet; that needs a lockfile change on main more than a week after the last main run), and that cargo does not treat touched registry dependencies as dirty (watch a later main run's "Compiling" lines).
+
 ### 2026-12-07 — `bundle/SOURCE` at Yapocis3 #126's merge (Claude Opus 5.5)
 
 The maintainer's "M all, bottom-up, repointing the pins": `bundle/SOURCE` names Yapocis3's merge (2b37711) in place of its branch commit (3 lines).
