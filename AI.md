@@ -17,6 +17,18 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-07 — Pinned Rust toolchain for the stack; sccache behind a switch, on here first (Claude Opus 5.5)
+
+**Asked:** R4 and R5 of the coordinator's research note on Rust CI compile time; the maintainer's words: "pin the toolchain, sccache, a lighter test profile" and "CP with PRs" (the test profile is a separate change in impressionist-rs). Per the maintainer's standing rule, each system-wide choice is one switchable setting in one place.
+
+**What changed (~52 LOC of CI YAML).**
+- `.github/actions/test-env/action.yml` (~43 LOC): a `rust-toolchain` input, default `1.100.1` (the stable today's runs installed, `rustc 1.100.1 (20ddd0171 2026-11-25)` in run 47898778777), passed to `dtolnay/rust-toolchain@master`'s `toolchain` input (its documented way to take an explicit version). Bumping the stack's Rust is one edit to that default. An `sccache` input, default `"false"`: when on, `mozilla-actions/sccache-action@v0.0.11` installs sccache v0.20.1 (pinned; v0.21.0 was three days old) and the action sets `SCCACHE_GHA_ENABLED`, `RUSTC_WRAPPER=sccache` and `SCCACHE_GHA_RW_MODE`, read-write only where `rust-cache-save-if` is true (main), read-only elsewhere, for the same reason rust-cache saves only from main. The sccache steps run before rust-cache on purpose, so `RUSTC_WRAPPER` (rust-cache hashes the `RUST*` environment into its key) keeps sccache and non-sccache target caches apart. `CARGO_INCREMENTAL=0`, which sccache needs, was already set.
+- `.github/workflows/ci.yml` (~9 LOC): `sccache: "true"` in `build` and `rustcpu`, and an `sccache --show-stats` step, `if: always()`, before the mtime refresh (which stays last).
+
+**Checked.** None of yapocis-rs, impressionist-rs or plumcraft has a `rust-toolchain.toml` or an MSRV job; plumcraft declares `rust-version = "1.95"`, below the pin. impressionist-rs and plumcraft call test-env at `@main` without the new inputs, so they get the same Rust as today and no sccache.
+
+**Verified.** actionlint on the workflow: only SC2010 in the existing `yapocis-rt under b3` step, also on main. The action parses as YAML. **Not verified:** any CI run. A pull request's run is read-only against an empty sccache, so it can show only that sccache starts and wraps rustc (all misses); hits need two runs on main after merge. That the pinned toolchain keeps rust-cache's key unchanged (same `rustc -vV`) is expected, not observed. The first main run with sccache has a new rust-cache key, so it builds cold once.
+
 ### 2026-12-07 — Rust build cache: save only from main, keep cached artifacts from aging out (Claude Opus 5.5)
 
 **Asked:** the maintainer approved fixes R1 to R3 of the coordinator's research note on why the stack's Rust CI recompiles unchanged dependencies (impressionist-rs rebuilt all 320 of its dependencies four runs in a row on 2026-12-07), with "CP with PRs".

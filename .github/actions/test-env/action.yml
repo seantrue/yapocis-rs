@@ -8,8 +8,23 @@ name: test-env
 description: System packages, Rust and Python tooling for the yapocis family's test suites
 inputs:
   rust:
-    description: Install Rust (stable, clippy, rustfmt), the build cache and cargo-nextest
+    description: Install Rust (the pinned toolchain, clippy, rustfmt), the build cache and cargo-nextest
     default: "true"
+  rust-toolchain:
+    description: >-
+      The Rust toolchain for the whole stack (a rustup specifier, e.g. 1.100.1). Pinned, not
+      "stable": the toolchain's version is part of rust-cache's key, so a new stable release used
+      to empty every repository's cache on the day it shipped. To move the stack to a new Rust,
+      change this default (one edit, in this file); a caller may override it for one job.
+    default: "1.100.1"
+  sccache:
+    description: >-
+      "true" wraps rustc in sccache with the GitHub Actions cache backend, so a crate compiled
+      once is fetched instead of compiled again even when rust-cache misses (a lockfile change, a
+      cold cache). Off by default. A run writes sccache entries only where it saves rust-cache
+      (rust-cache-save-if), and reads them everywhere. Put `sccache --show-stats` as the job's
+      last step to see hits and misses.
+    default: "false"
   rust-cache-workspaces:
     description: Passed to Swatinem/rust-cache (e.g. "bindings/python" or "a -> target")
     default: ""
@@ -108,10 +123,36 @@ runs:
         path: ${{ steps.apt.outputs.dir }}
         key: ${{ steps.apt.outputs.key }}
 
+    # @master with the toolchain input is how dtolnay/rust-toolchain takes an explicit version.
+    # None of the stack's repositories has a rust-toolchain.toml (it would override this).
     - if: inputs.rust == 'true'
-      uses: dtolnay/rust-toolchain@stable
+      uses: dtolnay/rust-toolchain@master
       with:
+        toolchain: ${{ inputs.rust-toolchain }}
         components: clippy, rustfmt
+
+    # sccache, before rust-cache on purpose: RUSTC_WRAPPER is part of rust-cache's key (it hashes
+    # the RUST* environment), so a job with sccache and one without never share a target/ cache.
+    # sccache needs CARGO_INCREMENTAL=0, which the last step sets for every job. It does not
+    # cache crates that link (bins, cdylibs, proc-macros) or run build scripts; those compile as
+    # before. Writes follow rust-cache's rule: a pull request's cache entries are invisible to
+    # main and count against the 10 GB quota, so only the run that saves rust-cache writes.
+    # The sccache version is pinned for the same reason as the toolchain.
+    - if: inputs.rust == 'true' && inputs.sccache == 'true'
+      uses: mozilla-actions/sccache-action@v0.0.11
+      with:
+        version: v0.20.1
+    - if: inputs.rust == 'true' && inputs.sccache == 'true'
+      shell: bash
+      env:
+        WRITE: ${{ inputs.rust-cache-save-if }}
+      run: |
+        {
+          echo "SCCACHE_GHA_ENABLED=true"
+          echo "RUSTC_WRAPPER=sccache"
+          if [ "$WRITE" = "true" ]; then echo "SCCACHE_GHA_RW_MODE=READ_WRITE"; else echo "SCCACHE_GHA_RW_MODE=READ_ONLY"; fi
+        } >> "$GITHUB_ENV"
+        echo "test-env: sccache on, $([ "$WRITE" = "true" ] && echo read-write || echo read-only)"
     - if: inputs.rust == 'true'
       uses: Swatinem/rust-cache@v2
       with:

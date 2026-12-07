@@ -19,9 +19,11 @@ jobs:
       - uses: actions/checkout@v7
       # opencl3 links libOpenCL at build time (FreeType is built from source); the shared
       # test environment (.github/actions/test-env) installs its headers, cached.
+      # sccache is on here first (test-env's sccache input, default off elsewhere).
       - uses: ./.github/actions/test-env
         with:
           python: "false"
+          sccache: "true"
       - run: cargo fmt --all --check
       - run: cargo build --workspace --all-targets --features yapocis/ocl,yapocis/cuda,yapocis/rustcpu
       - run: cargo clippy --workspace --all-targets --features yapocis/ocl,yapocis/cuda,yapocis/rustcpu -- -D warnings
@@ -41,6 +43,9 @@ jobs:
         run: scripts/check-hash-gates.sh
       - run: cargo test -p yapocis --lib
       - run: cargo doc -p yapocis --no-deps --features yapocis/ocl,yapocis/cuda,yapocis/rustcpu
+      - name: sccache statistics
+        if: always() && env.RUSTC_WRAPPER == 'sccache'
+        run: sccache --show-stats
       # Keep last, and always run. rust-cache restores a cache that is not a full match (any
       # lockfile change) by first deleting every direct child of target/<profile>/deps, build
       # and .fingerprint whose mtime (stat, symlinks followed) is over a week old. A dependency
@@ -74,6 +79,7 @@ jobs:
       - uses: ./.github/actions/test-env
         with:
           python: "false"
+          sccache: "true"
           rust-cache-workspaces: |
             .
             bindings/python
@@ -81,6 +87,9 @@ jobs:
       # The Python bindings (Yapocis3's rustcpu backend) live outside the
       # workspace; keep them compiling against yapocis-rt.
       - run: cargo clippy --manifest-path bindings/python/Cargo.toml -- -D warnings
+      - name: sccache statistics
+        if: always() && env.RUSTC_WRAPPER == 'sccache'
+        run: sccache --show-stats
       # Keep last, and always run. rust-cache restores a cache that is not a full match (any
       # lockfile change) by first deleting every direct child of target/<profile>/deps, build
       # and .fingerprint whose mtime (stat, symlinks followed) is over a week old. A dependency
