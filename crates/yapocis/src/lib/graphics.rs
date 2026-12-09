@@ -9,7 +9,7 @@
 //! packing with `ipixels` offsets (including the sprite offset table layout),
 //! and text placement through `lib::typeset`.
 
-use super::kernel_tiling::{shape_boxes, tile_index, Tiling};
+use super::kernel_tiling::{shape_boxes, tile_index, Tiling, MAX_COSTLY_ITEMS};
 use crate::rt::{CallArg, CallOptions, HostView, HostViewMut};
 use crate::{Buffer, Device, Error, Result};
 use ndarray::{ArrayView2, ArrayView3, ArrayViewMutD};
@@ -680,6 +680,11 @@ impl<K: Channels> Engine<K> {
                 Some((f.colors, f.color_width)),
             ),
         };
+        // Stamps and strips cost an atlas sample (strips: one a quad) to test at a pixel:
+        // tiles pay even when shapes span many. Van Gogh's stamps reach 9 tiles or more each,
+        // #3's strokes 36 to 169, past the default limit of 8 a shape; untiled, every pixel
+        // tested every one (yapocis.lib.graphics4)
+        let max_items = matches!(shape, "stamps" | "strips").then_some(MAX_COSTLY_ITEMS);
         let chunk = self.tiling.chunk.max(1);
         let parts: Vec<std::ops::Range<usize>> = (0..n)
             .step_by(chunk)
@@ -689,7 +694,12 @@ impl<K: Channels> Engine<K> {
         let empty = |index: &Option<(Vec<i32>, Vec<i32>)>| matches!(index, Some((_, items)) if items.is_empty());
         let draw = |buffer: &Buffer<f32>| -> Result<()> {
             for part in &parts {
-                let index = tile_index(&boxes[part.clone()], extent, self.tiling.tile_size, None);
+                let index = tile_index(
+                    &boxes[part.clone()],
+                    extent,
+                    self.tiling.tile_size,
+                    max_items,
+                );
                 if empty(&index) {
                     continue;
                 }
@@ -709,7 +719,7 @@ impl<K: Channels> Engine<K> {
         match target {
             Target::Resident(b) => draw(b),
             Target::Host(a) if parts.len() == 1 => {
-                let index = tile_index(&boxes, extent, self.tiling.tile_size, None);
+                let index = tile_index(&boxes, extent, self.tiling.tile_size, max_items);
                 if empty(&index) {
                     return Ok(());
                 }

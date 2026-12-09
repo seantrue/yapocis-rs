@@ -17,6 +17,14 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-09 — Stamps and strips always tiled: Van Gogh's draws 50 to 150 times faster (Claude Opus 5.5)
+
+**Asked:** the maintainer: "strip painting is very slow; look at optimizing the kernels", then "CPM".
+
+**What Claude found.** The kernels were not the problem: they never got a tile index. `tile_index` refuses an index of more than 8 entries a shape (plus 2 a tile), and Van Gogh #3's strokes reach 36 to 169 tiles of 16 px each (Van Gogh #1's and #2's stamps 9 or more), so every pixel of a 2436 x 2424 picture tested every quad of every stroke. Measured on the captured Van Gogh #3 calls with an untracked harness in Virtual-Impressionist's `claude-debug/strips_speed/rsbench`.
+
+**What changed (~18 LOC).** `kernel_tiling::MAX_COSTLY_ITEMS` (2^24 entries, 64 MB at most), which `Engine::draw_flat` passes to `tile_index` for stamps and strips. Tiles give the same pixels by construction; on the captured calls the tiled draw equals the plain one bit for bit on Metal and OpenCL. Strips on Metal: 1.27 s to 0.022 s (body layer), 2.19 s to 0.015 s (detail layer); OpenCL 1.23 s to 0.023 s and 2.58 s to 0.018 s. The same change is in Yapocis3 (Python), with the test that big shapes still tile. `graphics_tiles` passes on Metal, OpenCL and rustcpu.
+
 ### 2026-12-07 — Pinned Rust toolchain for the stack; sccache behind a switch, on here first (Claude Opus 5.5)
 
 **Asked:** R4 and R5 of the coordinator's research note on Rust CI compile time; the maintainer's words: "pin the toolchain, sccache, a lighter test profile" and "CP with PRs" (the test profile is a separate change in impressionist-rs). Per the maintainer's standing rule, each system-wide choice is one switchable setting in one place.

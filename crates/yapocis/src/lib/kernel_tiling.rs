@@ -23,6 +23,11 @@ pub const TILE_SIZE: usize = 16;
 pub const MIN_SHAPES: usize = 64;
 /// Shapes drawn per dispatch; the image stays on the device between chunks.
 pub const CHUNK_SHAPES: usize = 16384;
+/// the most entries an index may hold for shapes costly to test at a pixel (`stamps`: an
+/// affine map and a bilinear atlas sample; `strips`: that for every quad of a stroke), where
+/// tiles pay however many tiles each shape reaches (64 MB of i32;
+/// yapocis.lib.kernel_tiling.MAX_COSTLY_ITEMS)
+pub const MAX_COSTLY_ITEMS: usize = 1 << 24;
 
 /// How shapes are drawn: tiles from `min_shapes`, `chunk` shapes a dispatch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
