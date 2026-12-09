@@ -45,6 +45,14 @@ Later direction and corrections are credited in the entries below.
 
 The maintainer's "M all, bottom-up, repointing the pins": `bundle/SOURCE` names Yapocis3's merge (2b37711) in place of its branch commit (3 lines).
 
+### 2026-12-09 — strips: atlas cells bent along paths (Claude Opus 5.5)
+
+**Asked:** Virtual Impressionist's F6, bent brush strokes. The maintainer chose a kernel beside `stamps` ("Yes." to a variation) and the whole chain through to PlumImpress (round 4 of VI's `docs/DECISIONS.md`); Yapocis3 #127 adds the kernel.
+
+**What Claude did.** The bundle re-exported from Yapocis3's `feat/strips` (`bundle/SOURCE`; only graphics4 changed). The port: `lib/strips.rs` (~215 LOC: strip rows to per-stroke quads with f64 affine maps rounded to f32, `ink_rows`, `strips_from_stamps`), `Engine::strips` and `Graphics4::strips` in `lib/graphics.rs` (a `quads` array passed whole beside the atlas, ~95 LOC), the CPU kernels in `yapocis-rt` `cpu/kernels/graphics4.rs` (~100 LOC). Tests: `tests/graphics_tiles.rs` gains two. Tiled and chunked strips equal plain bit for bit, and straight strips draw their stamps within 5e-5, on Metal, OpenCL and rustcpu. `lib::strips` packs Yapocis3's recorded rows bit for bit in both axis orders; the fixture is `tests/data/strips_quads.json`, written by the untracked `claude-debug/strips/make_quads_fixture.py` and stored as bit patterns, since JSON float parsing needn't round-trip. Two defects in that test were found by running it: the fixture first wrote strokes as nested lists, and colours went per stroke where stamps were drawn.
+
+**Not checked:** CUDA (no CUDA on this Mac). `cache::tests::hash_is_what_was_asked` fails outside commonkit's test-run harness, with or without this change; the other 111 tests of `yapocis` and `yapocis-rt` pass with metal, ocl and rustcpu.
+
 ### 2026-12-07 — Round shapes over screen tiles, and stamps (Claude Opus 5.5)
 
 **Asked:** the maintainer's "OK. Time to integrate." for Virtual Impressionist's brush-dab pointillism, carried from Yapocis3 (88bfead) into the Rust runtime.

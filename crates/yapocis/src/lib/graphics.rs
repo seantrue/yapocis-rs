@@ -377,8 +377,11 @@ pub(crate) struct Flat<'f> {
     /// `color_width` values a shape
     pub colors: &'f [f32],
     pub color_width: usize,
-    /// stamps only: the atlas, `(cells, side, side)`, passed whole to every chunk
+    /// stamps and strips: the atlas, `(cells, side, side)`, passed whole to every chunk
     pub atlas: Option<(&'f [f32], [usize; 3])>,
+    /// strips only: the quads, [`super::strips::QUAD_WIDTH`] a quad, passed whole before
+    /// the atlas
+    pub quads: Option<&'f [f32]>,
     /// the shapes' boxes, when [`shape_boxes`] doesn't know the shape (stamps)
     pub boxes: Option<&'f [[f64; 4]]>,
 }
@@ -527,6 +530,7 @@ impl<K: Channels> Engine<K> {
                 colors: &colors,
                 color_width: K::color_width(),
                 atlas: None,
+                quads: None,
                 boxes: None,
             },
             None,
@@ -570,6 +574,62 @@ impl<K: Channels> Engine<K> {
                 colors: &colors,
                 color_width: K::color_width(),
                 atlas: Some((atlas, atlas_shape)),
+                quads: None,
+                boxes: Some(&boxes),
+            },
+            None,
+            async_exec,
+        )
+    }
+
+    /// Strips (`yapocis.lib.strips`): rows `[stroke, x, y, dx, dy, size, cell, u]`, each
+    /// stroke a run of rows, from `atlas` (`(cells, side, side)` coverage) bent along them, in
+    /// `style`'s colours (one a stroke).
+    pub fn strips(
+        &self,
+        target: Target<'_, '_>,
+        points: &[[f64; 8]],
+        atlas: &[f32],
+        atlas_shape: [usize; 3],
+        style: &Style<K::Color>,
+        async_exec: bool,
+    ) -> Result<()> {
+        use super::strips::{ink_rows, quad_records, MAX_QUADS, QUAD_WIDTH, STROKE_WIDTH};
+        if points.is_empty() {
+            return Ok(());
+        }
+        let [cells, side, side2] = atlas_shape;
+        if cells == 0 || side != side2 || atlas.len() != cells * side * side {
+            return Err(Error::Invalid(format!(
+                "strips: the atlas is (cells, side, side), not {atlas_shape:?} with {} values",
+                atlas.len()
+            )));
+        }
+        let xy = self.device().backend() == Backend::Cuda;
+        let rows = ink_rows(atlas, cells, side);
+        let (strokes, quads, boxes) = quad_records(points, &rows, side, xy);
+        if quads.is_empty() {
+            return Ok(());
+        }
+        if quads.len() / QUAD_WIDTH >= MAX_QUADS {
+            return Err(Error::Invalid(format!(
+                "strips: at most {} quads",
+                MAX_QUADS - 1
+            )));
+        }
+        let colors = K::colors_for(style, strokes.len() / STROKE_WIDTH)?;
+        self.draw_flat(
+            "strips",
+            target,
+            Flat {
+                coords: &strokes,
+                width: STROKE_WIDTH,
+                widths: None,
+                aa: &[],
+                colors: &colors,
+                color_width: K::color_width(),
+                atlas: Some((atlas, atlas_shape)),
+                quads: Some(&quads),
                 boxes: Some(&boxes),
             },
             None,
@@ -594,7 +654,14 @@ impl<K: Channels> Engine<K> {
         let n = f.coords.len() / f.width.max(1);
         let tiled_shape = matches!(
             shape,
-            "lines" | "rects" | "circles" | "triangles" | "mesh_triangles" | "ellipses" | "stamps"
+            "lines"
+                | "rects"
+                | "circles"
+                | "triangles"
+                | "mesh_triangles"
+                | "ellipses"
+                | "stamps"
+                | "strips"
         );
         if !tiled_shape || n < self.tiling.min_shapes {
             let resident = matches!(target, Target::Resident(_));
@@ -694,6 +761,10 @@ impl<K: Channels> Engine<K> {
         let mut args: Vec<(&[f32], Vec<usize>)> = vec![(coords, vec![m, w])];
         if let Some(widths) = f.widths {
             args.push((&widths[part.clone()], vec![m]));
+        }
+        if let Some(quads) = f.quads {
+            let w = super::strips::QUAD_WIDTH;
+            args.push((quads, vec![quads.len() / w, w]));
         }
         match f.atlas {
             // stamps: the atlas whole, its cells and side from its shape (width_of, height_of)
@@ -1044,6 +1115,28 @@ impl Graphics4 {
         self.engine.stamps(
             Target::Host(image),
             stamps,
+            atlas,
+            atlas_shape,
+            style,
+            false,
+        )
+    }
+
+    /// `Graphics4.strips`: `atlas` (`(cells, side, side)` coverage) cells bent along strokes
+    /// onto the RGBA image, rows `[stroke, x, y, dx, dy, size, cell, u]`
+    /// ([`super::strips`]), in `style`'s colours, one a stroke (opacity in the fourth
+    /// channel).
+    pub fn strips(
+        &self,
+        image: &mut ArrayViewMutD<'_, f32>,
+        points: &[[f64; 8]],
+        atlas: &[f32],
+        atlas_shape: [usize; 3],
+        style: &Style<[f32; 4]>,
+    ) -> Result<()> {
+        self.engine.strips(
+            Target::Host(image),
+            points,
             atlas,
             atlas_shape,
             style,

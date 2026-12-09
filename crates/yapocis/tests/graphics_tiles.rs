@@ -312,3 +312,177 @@ fn stamps_tiled_equal_plain() {
         }
     }
 }
+
+/// Strokes curving along arcs (some tight enough to fold), as strip rows.
+fn bent_strips(r: &mut Rng, n: usize, side: usize) -> Vec<[f64; 8]> {
+    let mut rows = Vec::new();
+    for k in 0..n {
+        let (x, y) = (r.range(0.0, W as f32) as f64, r.range(0.0, H as f32) as f64);
+        let size = r.range(5.0, 30.0) as f64;
+        let turn = r.range(-3.0, 3.0) as f64;
+        let a0 = r.range(0.0, std::f32::consts::TAU) as f64;
+        let samples = 2 + (r.next() * 8.0) as usize;
+        let step = size * (side as f64 + 1.0) / side as f64 / (samples - 1) as f64;
+        let (mut px, mut py) = (x, y);
+        for j in 0..samples {
+            let u = -1.0 + j as f64 * (side as f64 + 1.0) / (samples - 1) as f64;
+            let ang = a0 + turn * ((u + 1.0) / (side as f64 + 1.0) - 0.5);
+            rows.push([
+                k as f64,
+                px,
+                py,
+                ang.cos(),
+                ang.sin(),
+                size,
+                (k % 3) as f64,
+                u,
+            ]);
+            px += ang.cos() * step;
+            py += ang.sin() * step;
+        }
+    }
+    rows
+}
+
+/// Strips (`lib::strips`): bent strokes, folds and all, tiled and chunked equal the plain
+/// kernel bit for bit on every backend; and straight strips draw what their stamps draw.
+#[test]
+fn strips_tiled_equal_plain_and_straight_ones_are_stamps() {
+    const SIDE: usize = 12;
+    let mut r = Rng(29);
+    let mut atlas: Vec<f32> = (0..3 * SIDE * SIDE).map(|_| r.next()).collect();
+    for c in 0..3 {
+        for col in 0..SIDE {
+            atlas[(c * SIDE) * SIDE + col] = 0.0; // row 0 blank: the strip spans the rest
+        }
+    }
+    let points = bent_strips(&mut r, 400, SIDE);
+    let strokes = yapocis::lib::strips::stroke_runs(&points).len();
+    assert_eq!(strokes, 400);
+    let colors: Vec<[f32; 4]> = (0..strokes)
+        .map(|_| [r.next(), r.next(), r.next(), r.range(0.3, 1.0)])
+        .collect();
+    let stamps: Vec<[f64; 6]> = (0..300)
+        .map(|_| {
+            [
+                r.range(-15.0, W as f32 + 15.0) as f64,
+                r.range(-15.0, H as f32 + 15.0) as f64,
+                r.range(-1.0, 1.0) as f64,
+                r.range(-1.0, 1.0) as f64,
+                r.range(3.0, 30.0) as f64,
+                (r.next() * 2.999).floor() as f64,
+            ]
+        })
+        .collect();
+    for device in devices() {
+        let mut g4 = Graphics4::load(&device).unwrap();
+        let mut draw = |tiling: Tiling, pts: &[[f64; 8]], st: Option<&[[f64; 6]]>| {
+            g4.engine.set_tiling(tiling);
+            let n = st.map_or_else(|| yapocis::lib::strips::stroke_runs(pts).len(), |s| s.len());
+            let style: Style<[f32; 4]> = Style {
+                colors: Some(colors[..n].to_vec()),
+                ..Style::default()
+            };
+            let mut image = ArrayD::<f32>::from_elem(IxDyn(&[H, W, 4]), 0.5);
+            match st {
+                Some(st) => g4.stamps(&mut image.view_mut(), st, &atlas, [3, SIDE, SIDE], &style),
+                None => g4.strips(&mut image.view_mut(), pts, &atlas, [3, SIDE, SIDE], &style),
+            }
+            .unwrap();
+            image
+        };
+        let want = draw(Tiling::plain(), &points, None);
+        assert!(want.iter().all(|v| v.is_finite()));
+        let drawn = want
+            .exact_chunks(IxDyn(&[1, 1, 4]))
+            .into_iter()
+            .filter(|p| p.iter().any(|&v| v != 0.5))
+            .count();
+        assert!(
+            drawn * 3 > H * W,
+            "{:?}: {drawn} pixels drawn",
+            device.backend()
+        );
+        for chunk in [usize::MAX, 64] {
+            assert!(
+                same(&want, &draw(tiled(chunk), &points, None)),
+                "{:?} strips chunk {chunk}",
+                device.backend()
+            );
+        }
+        let stamped = draw(tiled(usize::MAX), &[], Some(&stamps));
+        for samples in [2, 5] {
+            let pts = yapocis::lib::strips::strips_from_stamps(&stamps, SIDE, samples);
+            let stripped = draw(tiled(usize::MAX), &pts, None);
+            let worst = stamped
+                .iter()
+                .zip(stripped.iter())
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0f32, f32::max);
+            assert!(
+                worst < 5e-5,
+                "{:?} {samples} rows: {worst}",
+                device.backend()
+            );
+        }
+    }
+}
+
+/// `lib::strips` packs what `yapocis.lib.strips` packs, bit for bit (both axis orders), from
+/// rows recorded by Yapocis3 (`claude-debug/strips/make_quads_fixture.py`).
+#[test]
+fn strips_quads_match_python() {
+    use yapocis::lib::strips::{ink_rows, quad_records, strips_from_stamps};
+    let text = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/strips_quads.json"),
+    )
+    .unwrap();
+    let j: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let u64s = |v: &serde_json::Value| -> Vec<f64> {
+        v.as_array()
+            .unwrap()
+            .iter()
+            .map(|x| f64::from_bits(x.as_u64().unwrap()))
+            .collect()
+    };
+    let u32s = |v: &serde_json::Value| -> Vec<u32> {
+        v.as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_u64().unwrap() as u32)
+            .collect()
+    };
+    let side = j["side"].as_u64().unwrap() as usize;
+    let atlas: Vec<f32> = u32s(&j["atlas"]).into_iter().map(f32::from_bits).collect();
+    let rows8 = |flat: Vec<f64>| -> Vec<[f64; 8]> {
+        flat.chunks(8).map(|c| c.try_into().unwrap()).collect()
+    };
+    let points = rows8(u64s(&j["points"]));
+    let rows = ink_rows(&atlas, atlas.len() / (side * side), side);
+    for (case, xy) in [("rc", false), ("xy", true)] {
+        let (strokes, quads, boxes) = quad_records(&points, &rows, side, xy);
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
+        assert_eq!(bits(&strokes), u32s(&j[case]["strokes"]), "{case} strokes");
+        assert_eq!(bits(&quads), u32s(&j[case]["quads"]), "{case} quads");
+        let flat: Vec<u64> = boxes.iter().flatten().map(|v| v.to_bits()).collect();
+        let want: Vec<u64> = u64s(&j[case]["boxes"])
+            .iter()
+            .map(|v| v.to_bits())
+            .collect();
+        assert_eq!(flat, want, "{case} boxes");
+    }
+    let stamps: Vec<[f64; 6]> = u64s(&j["stamps"])
+        .chunks(6)
+        .map(|c| c.try_into().unwrap())
+        .collect();
+    let got: Vec<u64> = strips_from_stamps(&stamps, side, 5)
+        .iter()
+        .flatten()
+        .map(|v| v.to_bits())
+        .collect();
+    let want: Vec<u64> = u64s(&j["from_stamps"])
+        .iter()
+        .map(|v| v.to_bits())
+        .collect();
+    assert_eq!(got, want, "strips_from_stamps");
+}

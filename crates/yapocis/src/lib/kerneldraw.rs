@@ -707,6 +707,7 @@ impl<K: Channels> Engine<K> {
                 colors: &style.colors,
                 color_width: cw,
                 atlas: None,
+                quads: None,
                 boxes: None,
             },
             global,
