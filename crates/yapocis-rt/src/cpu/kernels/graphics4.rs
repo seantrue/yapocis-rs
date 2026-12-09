@@ -26,6 +26,8 @@ pub const KERNELS: super::Table = &[
     ("ellipses_tiled", ellipses_tiled),
     ("stamps", stamps),
     ("stamps_tiled", stamps_tiled),
+    ("strips", strips),
+    ("strips_tiled", strips_tiled),
 ];
 
 /// Porter-Duff "over": `rgba`'s colour at alpha `alpha` over `pixel`.
@@ -270,4 +272,107 @@ fn stamp(c: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32, y: f32) -> Cov
     let top = t00 * (1.0 - fu) + t01 * fu;
     let bottom = t10 * (1.0 - fu) + t11 * fu;
     Cover::Soft(top * (1.0 - fv) + bottom * fv)
+}
+
+/// `strips(int width, int height, float4* a, int nelements, float* coords, float* quads,
+/// float* atlas, int cells, int side, float4* colors)`: atlas cells bent along strokes, each
+/// stroke (first quad, quads, cell) a run of quads of 24 floats (yapocis.lib.strips); a
+/// stroke's coverage is the largest of its quads' bilinear samples, painted "over" at
+/// coverage x opacity.
+fn strips(a: &Args) {
+    strips_indexed(a, false)
+}
+
+/// `strips_tiled(…, int* tiles, int* items)`: [`strips`] over a tile index.
+fn strips_tiled(a: &Args) {
+    strips_indexed(a, true)
+}
+
+fn strips_indexed(a: &Args, tiled: bool) {
+    let height = a.int(1) as usize;
+    let n = a.int(3) as usize;
+    let coords = a.input::<f32>(4);
+    let quads = a.input::<f32>(5);
+    let atlas = a.input::<f32>(6);
+    let cells = a.int(7);
+    let side = a.int(8);
+    let colors = a.input::<f32>(9);
+    let (tiles, items) = if tiled {
+        (a.input::<i32>(10).to_vec(), a.input::<i32>(11).to_vec())
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    let index = tiled.then(|| Tiles::of(&tiles, &items));
+    let mut image = a.output::<f32>(2);
+    draw(
+        &mut image[..4 * a.global_size()],
+        height,
+        n,
+        &colors,
+        index,
+        |k, x, y| strip(&coords[3 * k..3 * k + 3], &quads, &atlas, cells, side, x, y),
+    );
+}
+
+/// One stroke's coverage of kernel pixel (x, y): the kernels' arithmetic, in their order.
+// NaN compares false: the negated tests skip what isn't a number, as the kernels do
+#[allow(clippy::neg_cmp_op_on_partial_ord)]
+fn strip(c: &[f32], quads: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32, y: f32) -> Cover {
+    let (first, count, cell) = (c[0], c[1], c[2]);
+    if !(cell >= 0.0 && cell < cells as f32) {
+        return Cover::Skip;
+    }
+    let side_f = side as f32;
+    let base = cell as i32 * side * side;
+    let q_end = first as i32 + count as i32;
+    let mut coverage = 0.0f32;
+    for q in first as i32..q_end {
+        let r = &quads[24 * q as usize..24 * q as usize + 24];
+        if x < r[20] || x > r[21] || y < r[22] || y > r[23] {
+            continue;
+        }
+        let d0 = x - r[0];
+        let d1 = y - r[1];
+        let mut u = r[2] * d0 + r[3] * d1 + r[6];
+        let mut v = r[4] * d0 + r[5] * d1 + r[7];
+        let (u_lo, u_hi, v_lo, v_hi) = (r[14], r[15], r[17], r[18]);
+        let s = (u - u_lo) * r[16] + (v - v_lo) * r[19];
+        if !(s <= 1.0) {
+            u = r[8] * d0 + r[9] * d1 + r[12];
+            v = r[10] * d0 + r[11] * d1 + r[13];
+        }
+        if !(u >= u_lo - 0.001 && u <= u_hi + 0.001 && v >= v_lo && v <= v_hi) {
+            continue;
+        }
+        if !(u > -1.0 && u < side_f && v > -1.0 && v < side_f) {
+            continue;
+        }
+        let u0 = u.floor();
+        let v0 = v.floor();
+        let fu = u - u0;
+        let fv = v - v0;
+        let iu = u0 as i32;
+        let iv = v0 as i32;
+        let tex = |row: i32, col: i32, ok: bool| {
+            if ok {
+                atlas[(base + row * side + col) as usize]
+            } else {
+                0.0
+            }
+        };
+        let t00 = tex(iv, iu, iv >= 0 && iu >= 0);
+        let t01 = tex(iv, iu + 1, iv >= 0 && iu + 1 < side);
+        let t10 = tex(iv + 1, iu, iv + 1 < side && iu >= 0);
+        let t11 = tex(iv + 1, iu + 1, iv + 1 < side && iu + 1 < side);
+        let top = t00 * (1.0 - fu) + t01 * fu;
+        let bottom = t10 * (1.0 - fu) + t11 * fu;
+        let sample = top * (1.0 - fv) + bottom * fv;
+        if sample > coverage {
+            coverage = sample;
+        }
+    }
+    if !(coverage > 0.0) {
+        return Cover::Skip;
+    }
+    Cover::Soft(coverage)
 }
