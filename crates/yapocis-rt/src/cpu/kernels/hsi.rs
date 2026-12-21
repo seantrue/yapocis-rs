@@ -11,8 +11,8 @@ pub const KERNELS: super::Table = &[
     ("rgb2lab3", rgb2lab3),
 ];
 
-/// `eps` is `1.0e-10`, a `double` literal.
-const EPS: f64 = 1.0e-10;
+/// `eps` is `1.0e-10f`.
+const EPS: f32 = 1.0e-10;
 
 /// `_rgb2hsi(float3 c)`. Callers pass `c = (r, b, g)`: green and blue are
 /// swapped on the way in, as in the OpenCL.
@@ -29,10 +29,9 @@ fn rgb_to_hsi([cx, cy, cz]: [f32; 3]) -> [f32; 3] {
         [cx, p[1], p[2], p[0]]
     };
     let d = q[0] - q[3].min(q[1]);
-    // `eps` makes these two divisions double precision.
-    let hh = (q[2] as f64 + (q[3] - q[1]) as f64 / (6.0 * d as f64 + EPS)) as f32;
+    let hh = q[2] + (q[3] - q[1]) / (6.0 * d + EPS);
     let hh = if hh < 0.0 { -hh } else { hh };
-    let s = (d as f64 / (q[0] as f64 + EPS)) as f32;
+    let s = d / (q[0] + EPS);
     // clamp(hsi, 0.0f, 1.0f - eps): the upper bound rounds to 1.0f.
     [hh, s, q[0]].map(|v| v.clamp(0.0, 1.0))
 }
@@ -119,14 +118,14 @@ fn rgb2lab3(a: &Args) {
     });
 }
 
-/// `adjustrgb`: sRGB gamma expansion, times 100 (a `double` literal).
+/// `adjustrgb`: sRGB gamma expansion, times 100.
 fn adjust_rgb(v: f32) -> f32 {
     let v = if v <= 0.04045 {
         v / 12.92
     } else {
         ((v + 0.055) / 1.055).powf(2.4)
     };
-    (v as f64 * 100.0) as f32
+    v * 100.0
 }
 
 /// `_rgb2xyz`.

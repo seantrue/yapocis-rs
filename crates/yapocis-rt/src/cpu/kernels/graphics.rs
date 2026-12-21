@@ -83,9 +83,9 @@ pub(super) enum Cover {
 }
 
 /// Line `c = [x0, y0, x1, y1]` with width `rdist` (the threshold is
-/// `rdist / 2 + 1/2`, computed in double as the `.5` literals make it).
+/// `rdist / 2 + 1/2`).
 pub(super) fn line(c: &[f32], rdist: f32, aa: f32, x: f32, y: f32) -> Cover {
-    let threshold = (rdist as f64 * 0.5 + 0.5) as f32;
+    let threshold = rdist * 0.5 + 0.5;
     let threshold2 = threshold * threshold;
     let (sx, sy, ex, ey) = (c[0], c[1], c[2], c[3]);
     // A pixel outside the line's bounding box, widened by the half width, the
@@ -323,13 +323,8 @@ pub(super) fn for_each_shape(
     }
 }
 
-/// `value * alpha + color * (1.0 - alpha)`; the `1.0` is a double literal.
+/// `value * alpha + color * (1.0f - alpha)`.
 fn blend(value: f32, alpha: f32, color: f32) -> f32 {
-    ((value * alpha) as f64 + color as f64 * (1.0 - alpha as f64)) as f32
-}
-
-/// The same with `1.0f`, as `ellipses` writes it.
-fn blend_f32(value: f32, alpha: f32, color: f32) -> f32 {
     value * alpha + color * (1.0 - alpha)
 }
 
@@ -417,11 +412,6 @@ fn shapes(
     let index = tiled.then(|| Tiles::of(&tiles, &items));
     let mut image = a.output::<f32>(2);
     let per = coords_per(symbol);
-    let blend = if symbol == "ellipses" {
-        blend_f32
-    } else {
-        blend
-    };
     draw(
         &mut image[..a.global_size()],
         height,

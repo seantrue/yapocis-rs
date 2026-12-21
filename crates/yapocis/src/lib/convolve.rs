@@ -25,6 +25,16 @@ pub fn weight_literal(w: f64) -> String {
     format!("{w:?}")
 }
 
+/// A weight as `backend`'s template writes it: with an `f` in OpenCL C and CUDA
+/// (`convolve_kernels.float_literal`), where a bare literal is a `double`; bare
+/// in Metal, which has no `double`.
+pub fn backend_weight_literal(backend: Backend, w: f64) -> String {
+    match backend {
+        Backend::Metal => weight_literal(w),
+        _ => format!("{}f", weight_literal(w)),
+    }
+}
+
 /// The text of a bundled source before its first kernel definition: the shim
 /// and helper macros each backend needs.
 fn prologue<'a>(source: &'a str, markers: &[&str]) -> &'a str {
@@ -53,13 +63,16 @@ fn backend_source(
 pub fn convolve_source(backend: Backend, name: &str, weights: &[f64]) -> Result<String> {
     let bundled = backend_source(backend, convolve_box3::source)?;
     let left = weights.len() / 2;
-    let lit: Vec<String> = weights.iter().map(|w| weight_literal(*w)).collect();
+    let lit: Vec<String> = weights
+        .iter()
+        .map(|w| backend_weight_literal(backend, *w))
+        .collect();
     let mut s = String::new();
     match backend {
         Backend::Ocl | Backend::RustCpu => {
             s.push_str(prologue(bundled, &["__kernel\nvoid box3("]));
             s.push_str(&format!(
-                "__kernel\nvoid {name}(int width,  __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    float sum;\n    size_t right = width-{left};\n    sum = 0.0;\n    if ((i > (size_t){left}) &&  (i < right)) {{\n"
+                "__kernel\nvoid {name}(int width,  __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    float sum;\n    size_t right = width-{left};\n    sum = 0.0f;\n    if ((i > (size_t){left}) &&  (i < right)) {{\n"
             ));
             for (j, l) in lit.iter().enumerate() {
                 s.push_str(&format!(
@@ -69,7 +82,7 @@ pub fn convolve_source(backend: Backend, name: &str, weights: &[f64]) -> Result<
             }
             s.push_str("    }\n    ret[i] = sum;\n    return;\n}\n\n");
             s.push_str(&format!(
-                "/* Work item g computes ret[g*chunk .. g*chunk+chunk-1], each pixel exactly as {name}\n   computes it, and stops at width. Needs a global size of at least ceil(width/chunk). */\n__kernel void {name}_fast(int width,  __global float* a, __global float* ret, int chunk)\n{{\n    int n = chunk > 0 ? chunk : 1;\n    size_t right = width-{left};\n    size_t start = get_global_id(0) * (size_t)n;\n    for (int j = 0; j < n; j++) {{\n        size_t i = start + (size_t)j;\n        if (i >= (size_t)width) return;\n        float sum = 0.0;\n        if ((i > (size_t){left}) &&  (i < right)) {{\n"
+                "/* Work item g computes ret[g*chunk .. g*chunk+chunk-1], each pixel exactly as {name}\n   computes it, and stops at width. Needs a global size of at least ceil(width/chunk). */\n__kernel void {name}_fast(int width,  __global float* a, __global float* ret, int chunk)\n{{\n    int n = chunk > 0 ? chunk : 1;\n    size_t right = width-{left};\n    size_t start = get_global_id(0) * (size_t)n;\n    for (int j = 0; j < n; j++) {{\n        size_t i = start + (size_t)j;\n        if (i >= (size_t)width) return;\n        float sum = 0.0f;\n        if ((i > (size_t){left}) &&  (i < right)) {{\n"
             ));
             for (k, l) in lit.iter().enumerate() {
                 s.push_str(&format!(
@@ -105,7 +118,7 @@ pub fn convolve_source(backend: Backend, name: &str, weights: &[f64]) -> Result<
         Backend::Cuda => {
             s.push_str(prologue(bundled, &["extern \"C\" __kernel\nvoid box3("]));
             s.push_str(&format!(
-                "extern \"C\" __kernel\nvoid {name}(int width,  float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    if (i >= (size_t)width) return;\n    float sum;\n    size_t right = width-{left};\n    sum = 0.0;\n    if ((i > (size_t){left}) &&  (i < right)) {{\n"
+                "extern \"C\" __kernel\nvoid {name}(int width,  float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    if (i >= (size_t)width) return;\n    float sum;\n    size_t right = width-{left};\n    sum = 0.0f;\n    if ((i > (size_t){left}) &&  (i < right)) {{\n"
             ));
             for (j, l) in lit.iter().enumerate() {
                 s.push_str(&format!(
@@ -115,7 +128,7 @@ pub fn convolve_source(backend: Backend, name: &str, weights: &[f64]) -> Result<
             }
             s.push_str("    }\n    ret[i] = sum;\n    return;\n}\n\n");
             s.push_str(&format!(
-                "/* Work item g computes ret[g*chunk .. g*chunk+chunk-1], each pixel exactly as {name}\n   computes it, and stops at width. Needs a global size of at least ceil(width/chunk). */\nextern \"C\" __kernel void {name}_fast(int width,  float* a, float* ret, int chunk)\n{{\n    int n = chunk > 0 ? chunk : 1;\n    size_t right = width-{left};\n    size_t start = (size_t)get_global_id(0) * (size_t)n;\n    for (int j = 0; j < n; j++) {{\n        size_t i = start + (size_t)j;\n        if (i >= (size_t)width) return;\n        float sum = 0.0;\n        if ((i > (size_t){left}) &&  (i < right)) {{\n"
+                "/* Work item g computes ret[g*chunk .. g*chunk+chunk-1], each pixel exactly as {name}\n   computes it, and stops at width. Needs a global size of at least ceil(width/chunk). */\nextern \"C\" __kernel void {name}_fast(int width,  float* a, float* ret, int chunk)\n{{\n    int n = chunk > 0 ? chunk : 1;\n    size_t right = width-{left};\n    size_t start = (size_t)get_global_id(0) * (size_t)n;\n    for (int j = 0; j < n; j++) {{\n        size_t i = start + (size_t)j;\n        if (i >= (size_t)width) return;\n        float sum = 0.0f;\n        if ((i > (size_t){left}) &&  (i < right)) {{\n"
             ));
             for (k, l) in lit.iter().enumerate() {
                 s.push_str(&format!(
@@ -350,12 +363,15 @@ pub fn convolvesep_source(backend: Backend, convs: &[(String, Vec<f64>)]) -> Res
     }
     for (name, conv) in convs {
         let margin = conv.len() / 2;
-        let lit: Vec<String> = conv.iter().map(|w| weight_literal(*w)).collect();
+        let lit: Vec<String> = conv
+            .iter()
+            .map(|w| backend_weight_literal(backend, *w))
+            .collect();
         let off = |j: usize| j as i64 - margin as i64;
         match backend {
             Backend::Ocl | Backend::RustCpu => {
                 s.push_str(&format!(
-                    "__kernel\nvoid {name}(int vertical, int width, int height, __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    float sum = 0.0;\n    if (!vertical && ((size_t)({margin}*height) < i) && (i < (n-{margin}*height))){{\n       // Horizontal convolution\n"
+                    "__kernel\nvoid {name}(int vertical, int width, int height, __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    float sum = 0.0f;\n    if (!vertical && ((size_t)({margin}*height) < i) && (i < (n-{margin}*height))){{\n       // Horizontal convolution\n"
                 ));
                 for (j, l) in lit.iter().enumerate() {
                     s.push_str(&format!(
@@ -371,7 +387,7 @@ pub fn convolvesep_source(backend: Backend, convs: &[(String, Vec<f64>)]) -> Res
                 }
                 s.push_str("    }\n    ret[i] = sum;\n    return;\n}\n");
                 s.push_str(&format!(
-                    "__kernel\nvoid {name}_h(int width, int height, __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    float sum = 0.0;\n    int x = X(i);\n    int y = Y(i);\n    // Horizontal convolution\n    int inside = (x >= {margin}) && (x<width-{margin}) && (y >= {margin}) && (y < height-{margin});\n    //int inside = (((size_t)({margin}*height) < i) && (i < (n-{margin}*height)));\n"
+                    "__kernel\nvoid {name}_h(int width, int height, __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    float sum = 0.0f;\n    int x = X(i);\n    int y = Y(i);\n    // Horizontal convolution\n    int inside = (x >= {margin}) && (x<width-{margin}) && (y >= {margin}) && (y < height-{margin});\n    //int inside = (((size_t)({margin}*height) < i) && (i < (n-{margin}*height)));\n"
                 ));
                 for (j, l) in lit.iter().enumerate() {
                     s.push_str(&format!(
@@ -381,11 +397,11 @@ pub fn convolvesep_source(backend: Backend, convs: &[(String, Vec<f64>)]) -> Res
                 }
                 s.push_str("    ret[i] = sum;\n    return;\n}\n");
                 s.push_str(&format!(
-                    "__kernel\nvoid {name}_v(int width, int height, __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    int x = X(i);\n    int y = Y(i);\n    // Vertical convolution\n    float sum = 0.0;\n    int inside = (x >= {margin}) && (x<width-{margin}) && (y >= {margin}) && (y < height-{margin});\n    //int inside = ({margin} < i) && (i < (n-{margin}));\n"
+                    "__kernel\nvoid {name}_v(int width, int height, __global float* a, __global float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    int x = X(i);\n    int y = Y(i);\n    // Vertical convolution\n    float sum = 0.0f;\n    int inside = (x >= {margin}) && (x<width-{margin}) && (y >= {margin}) && (y < height-{margin});\n    //int inside = ({margin} < i) && (i < (n-{margin}));\n"
                 ));
                 for (j, l) in lit.iter().enumerate() {
                     s.push_str(&format!(
-                        "    sum +=  inside ?  a[i+({})] * {l} : 0.0;\n",
+                        "    sum +=  inside ?  a[i+({})] * {l} : 0.0f;\n",
                         off(j)
                     ));
                 }
@@ -431,7 +447,7 @@ pub fn convolvesep_source(backend: Backend, convs: &[(String, Vec<f64>)]) -> Res
             }
             Backend::Cuda => {
                 s.push_str(&format!(
-                    "extern \"C\" __kernel\nvoid {name}(int vertical, int width, int height, float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    if (i >= n) return;\n    float sum = 0.0;\n    if (!vertical && ((size_t)({margin}*height) < i) && (i < (n-{margin}*height))){{\n       // Horizontal convolution\n"
+                    "extern \"C\" __kernel\nvoid {name}(int vertical, int width, int height, float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    if (i >= n) return;\n    float sum = 0.0f;\n    if (!vertical && ((size_t)({margin}*height) < i) && (i < (n-{margin}*height))){{\n       // Horizontal convolution\n"
                 ));
                 for (j, l) in lit.iter().enumerate() {
                     s.push_str(&format!(
@@ -447,7 +463,7 @@ pub fn convolvesep_source(backend: Backend, convs: &[(String, Vec<f64>)]) -> Res
                 }
                 s.push_str("    }\n    ret[i] = sum;\n    return;\n}\n");
                 s.push_str(&format!(
-                    "extern \"C\" __kernel\nvoid {name}_h(int width, int height, float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    if (i >= n) return;\n    float sum = 0.0;\n    int x = X(i);\n    int y = Y(i);\n    // Horizontal convolution\n    // CUDA X(i) runs along height and Y(i) along width (helpers.mako)\n    int inside = (x >= {margin}) && (x<height-{margin}) && (y >= {margin}) && (y < width-{margin});\n    //int inside = (((size_t)({margin}*height) < i) && (i < (n-{margin}*height)));\n"
+                    "extern \"C\" __kernel\nvoid {name}_h(int width, int height, float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    if (i >= n) return;\n    float sum = 0.0f;\n    int x = X(i);\n    int y = Y(i);\n    // Horizontal convolution\n    // CUDA X(i) runs along height and Y(i) along width (helpers.mako)\n    int inside = (x >= {margin}) && (x<height-{margin}) && (y >= {margin}) && (y < width-{margin});\n    //int inside = (((size_t)({margin}*height) < i) && (i < (n-{margin}*height)));\n"
                 ));
                 for (j, l) in lit.iter().enumerate() {
                     s.push_str(&format!(
@@ -457,11 +473,11 @@ pub fn convolvesep_source(backend: Backend, convs: &[(String, Vec<f64>)]) -> Res
                 }
                 s.push_str("    ret[i] = sum;\n    return;\n}\n");
                 s.push_str(&format!(
-                    "extern \"C\" __kernel\nvoid {name}_v(int width, int height, float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    if (i >= n) return;\n    int x = X(i);\n    int y = Y(i);\n    // Vertical convolution\n    float sum = 0.0;\n    // CUDA X(i) runs along height and Y(i) along width (helpers.mako)\n    int inside = (x >= {margin}) && (x<height-{margin}) && (y >= {margin}) && (y < width-{margin});\n    //int inside = ({margin} < i) && (i < (n-{margin}));\n"
+                    "extern \"C\" __kernel\nvoid {name}_v(int width, int height, float* a, float* ret )\n{{\n    size_t i = get_global_id(0);\n    size_t n = width*height;\n    if (i >= n) return;\n    int x = X(i);\n    int y = Y(i);\n    // Vertical convolution\n    float sum = 0.0f;\n    // CUDA X(i) runs along height and Y(i) along width (helpers.mako)\n    int inside = (x >= {margin}) && (x<height-{margin}) && (y >= {margin}) && (y < width-{margin});\n    //int inside = ({margin} < i) && (i < (n-{margin}));\n"
                 ));
                 for (j, l) in lit.iter().enumerate() {
                     s.push_str(&format!(
-                        "    sum +=  inside ?  a[i+({})] * {l} : 0.0;\n",
+                        "    sum +=  inside ?  a[i+({})] * {l} : 0.0f;\n",
                         off(j)
                     ));
                 }
@@ -577,7 +593,10 @@ mod tests {
             if x == y {
                 return true;
             }
-            let num = |t: &str| t.trim_end_matches(';').parse::<f64>().ok();
+            let num = |t: &str| {
+                let t = t.trim_end_matches(';');
+                t.strip_suffix('f').unwrap_or(t).parse::<f64>().ok()
+            };
             match (num(x), num(y)) {
                 (Some(a), Some(b)) => (a - b).abs() <= 1e-14 * a.abs().max(b.abs()),
                 _ => false,

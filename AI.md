@@ -17,6 +17,30 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-21 — Single-precision literals: the bundle from Yapocis3 #129, and the CPU ports follow it (Claude Opus 5.5)
+
+**Asked:** the maintainer had Yapocis3's OpenCL and CUDA float literals suffixed with `f` ("yes, add the f suffixes", "Change cuda as well"). In Yapocis3 #129's CI, rustcpu failed: this crate read `0.25f` as an invalid weight. Offered a choice between keeping the OpenCL text as it was, splitting the PR, or a paired change here, the maintainer chose "Paired yapocis-rs change".
+
+**What changed.**
+- The bundle is regenerated from Yapocis3 `d250696`, and `SOURCE` is updated. Only the OpenCL and CUDA sources and their manifest hashes differ: every float literal ends in `f`, and convolution weights are float literals. Metal and `fixtures/derivation.json` are unchanged.
+- **CPU convolve port (~40 LOC):** it reads the form of each kernel's weights from its source. A `0.25f` weight is parsed as `f32` directly (through `f64` it could round twice) and each step is computed in `f32`. A bare `0.25` keeps the `f64` step that the older sources need. A kernel that mixes the two is an error. Two unit tests cover this.
+- **`hsi`, `colormath`, `graphics` ports:** the arithmetic that emulated a `double` literal is now `f32`, as the new text writes it:
+  - `hsi`: `eps`, the two divisions it made double, and `adjustrgb`'s `* 100`;
+  - `colormath`: `xyY2xyz`'s `Z`;
+  - `graphics` and `graphics4`: the line threshold, and the blend, whose `double` and `ellipses`-only `float` versions are now one.
+  - `imageops`' `1.0f : 0.0f` selects exact values, so its port is unchanged.
+- **Rust convolution renderer (`lib::convolve`):** it writes `f` weights (`backend_weight_literal`) and `0.0f` for OpenCL and CUDA, and bare literals for Metal. The comparison with the bundled text accepts the suffix.
+
+**Fixtures.** None re-recorded. They were recorded from the double-literal sources, and the float results stay within their tolerances (1e-5 kernels, 1e-4 library).
+
+**Checked.** All on the Haswell Linux host:
+- `cargo test --release -p yapocis --features rustcpu`: 89 passed against the PoCL `ocl/cpu` fixtures.
+- `yapocis-rt` unit tests under CI's commonkit environment: 13 passed.
+- `scripts/check-bundle.sh` against Yapocis3 `d250696`: up to date.
+- fmt and clippy, with the CI features.
+
+**Not checked.** `YAPOCIS_PARITY_EXACT=1` on the M4: Apple OpenCL's results can change in the last bits with float literals, so its zero-tolerance mode may report differences until the M4's `ocl` fixtures are re-recorded. Metal is unaffected.
+
 ### 2026-12-09 — Stamps and strips always tiled: Van Gogh's draws 50 to 150 times faster (Claude Opus 5.5)
 
 **Asked:** the maintainer: "strip painting is very slow; look at optimizing the kernels", then "CPM".
