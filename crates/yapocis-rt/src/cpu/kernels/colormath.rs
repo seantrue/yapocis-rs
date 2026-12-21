@@ -256,13 +256,12 @@ fn xyz2xyY(a: &Args) {
 }
 
 /// `xyY2xyz(float* input, float* output)`: `(x*Y/y, Y, (1-x-y)*Y/y)`, or
-/// zeros where `y == 0`. `1.0` is a `double` literal, so `Z` is computed in
-/// `f64`.
+/// zeros where `y == 0`.
 #[allow(non_snake_case)]
 fn xyY2xyz(a: &Args) {
     per_pixel(a, 1, |[x, y, Y]| {
         let X = x * Y / y;
-        let Z = (((1.0 - x as f64 - y as f64) * Y as f64) / y as f64) as f32;
+        let Z = ((1.0 - x - y) * Y) / y;
         if y != 0.0 {
             [X, Y, Z]
         } else {

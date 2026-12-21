@@ -9,7 +9,7 @@
 // a typedef may be repeated with the same type, and M_PI is guarded.
 typedef unsigned int uint;
 #ifndef M_PI
-#define M_PI 3.14159265358979323846
+#define M_PI 3.14159265358979323846f
 #endif
 #define barrier(x) __syncthreads()
 __device__ __forceinline__ int get_global_id_x(){return blockIdx.x*blockDim.x+threadIdx.x;}
@@ -187,7 +187,7 @@ __device__ __forceinline__ int2 operator*(int2 a, int2 b) { return make_int2(a.x
 __device__ __forceinline__ int3 operator*(int3 a, int3 b) { return make_int3(a.x*b.x, a.y*b.y, a.z*b.z); }
 __device__ __forceinline__ int4 operator*(int4 a, int4 b) { return make_int4(a.x*b.x, a.y*b.y, a.z*b.z, a.w*b.w); }
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 #ifndef YAPOCIS_CUDA_HELPERS_H
 #define YAPOCIS_CUDA_HELPERS_H
@@ -268,13 +268,13 @@ void binomial5(int width,  float* a, float* ret )
     if (i >= (size_t)width) return;
     float sum;
     size_t right = width-2;
-    sum = 0.0;
+    sum = 0.0f;
     if ((i > (size_t)2) &&  (i < right)) {
-       sum = sum + a[i+(-2)] * 0.0625;
-       sum = sum + a[i+(-1)] * 0.25;
-       sum = sum + a[i+(0)] * 0.375;
-       sum = sum + a[i+(1)] * 0.25;
-       sum = sum + a[i+(2)] * 0.0625;
+       sum = sum + a[i+(-2)] * 0.0625f;
+       sum = sum + a[i+(-1)] * 0.25f;
+       sum = sum + a[i+(0)] * 0.375f;
+       sum = sum + a[i+(1)] * 0.25f;
+       sum = sum + a[i+(2)] * 0.0625f;
     }
     ret[i] = sum;
     return;
@@ -290,13 +290,13 @@ extern "C" __kernel void binomial5_fast(int width,  float* a, float* ret, int ch
     for (int j = 0; j < n; j++) {
         size_t i = start + (size_t)j;
         if (i >= (size_t)width) return;
-        float sum = 0.0;
+        float sum = 0.0f;
         if ((i > (size_t)2) &&  (i < right)) {
-           sum = sum + a[i+(-2)] * 0.0625;
-           sum = sum + a[i+(-1)] * 0.25;
-           sum = sum + a[i+(0)] * 0.375;
-           sum = sum + a[i+(1)] * 0.25;
-           sum = sum + a[i+(2)] * 0.0625;
+           sum = sum + a[i+(-2)] * 0.0625f;
+           sum = sum + a[i+(-1)] * 0.25f;
+           sum = sum + a[i+(0)] * 0.375f;
+           sum = sum + a[i+(1)] * 0.25f;
+           sum = sum + a[i+(2)] * 0.0625f;
         }
         ret[i] = sum;
     }

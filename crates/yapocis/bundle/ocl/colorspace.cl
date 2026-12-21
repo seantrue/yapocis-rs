@@ -31,7 +31,7 @@
 #define FLOAT3 float3
 #define FLOAT4 float4
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 
 #define CS_F3(x, y, z) ((float3)((x), (y), (z)))

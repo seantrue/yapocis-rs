@@ -645,7 +645,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/anisodiff.cl",
-          "sha256": "a50f1f506e31a1ec442ef86e0c3b09398da654bb00b0ec6ecceae5657226648f",
+          "sha256": "e612f997145c2f780e5a4321ca4a3f9607ff4186c96e883028285dbfdfdecd61",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -661,7 +661,7 @@
         },
         "cuda": {
           "path": "cuda/anisodiff.cu",
-          "sha256": "15d88cad5cc33ebe7730755625df9a24f9d1ca25e8271aac16460086b87b372b",
+          "sha256": "6041aa3921415effdd2d9bdc8d4c7df7031f6f9aec26b339dee5db9bfddfa5c2",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -1165,7 +1165,7 @@
         },
         "cuda": {
           "path": "cuda/audio.cu",
-          "sha256": "e9fad8f9a524884f27eb2526fc8210ebde686808c45f9b96b51c560c897a4219",
+          "sha256": "2729a31a36759790dfcff2ba8a6bbc570057001898b03e4c03fd6709af64464a",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -5618,7 +5618,7 @@
         },
         "cuda": {
           "path": "cuda/cnn.cu",
-          "sha256": "ef68cda0fbcf85af05c9bca8dc71cb8a5d3348af92a0313d83e631df388da4d0",
+          "sha256": "a91914acc0d7f959a399defa0fbe8291cbef45e76ced2fe38652d11f85ecf191",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -5880,7 +5880,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/colormath.cl",
-          "sha256": "f843d4c67f4b363cf6edb83392493bc1f286c7ce85f711aa5e09268a8545b78b",
+          "sha256": "0a2e1558785a9fba730e1c7928b9b1b2163c5ed8d9afecd1b90e3ac41caea2ff",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -5896,7 +5896,7 @@
         },
         "cuda": {
           "path": "cuda/colormath.cu",
-          "sha256": "01baf99607ad28dd971f46fde2c72207e88ad1f6ccbf06b5f9e8fb2c3d2b596d",
+          "sha256": "bf27a4c801c1a2d59111c387f0b5864a0c66829563a92107fad25d792772852f",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -7127,7 +7127,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/colorspace.cl",
-          "sha256": "7da3b3abee4a37c7d17c96b9e6321352a6485462cefca56ca04fe80daf30dff9",
+          "sha256": "e4c892e4f3ab57c6fcadef1b3fb40901ed66b84669c1f6b436d228f29217c679",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -7143,7 +7143,7 @@
         },
         "cuda": {
           "path": "cuda/colorspace.cu",
-          "sha256": "81722a47d114d1ea54bee3348c6d3b8f61337b89ca3d25e7c33107205ba885b5",
+          "sha256": "0e3c2febbec7bf188630aab30b5f1f4d5517bc36475423e9e64afead86ec537d",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -7269,7 +7269,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/convolve.box3.cl",
-          "sha256": "b875d43346e251f7fde8ad662976bc39b2c45fae9b75525fc58aade925a95192",
+          "sha256": "0d53b67b5f3e1e7eccb13db730087ef4e9c0d529ac94a844270c47267a2d6a63",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -7285,7 +7285,7 @@
         },
         "cuda": {
           "path": "cuda/convolve.box3.cu",
-          "sha256": "30f4b20998fee74d97b7168bfb33f0f8374506570af498f7932c183dc7cfe2d6",
+          "sha256": "32e9ea247c55d2d0cfb1bee008b834db910c8ae47694263aa0e6bcabc22b21ec",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -7418,7 +7418,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/convolve.box5.cl",
-          "sha256": "1c6a17e646cd663fc07bad9d86bd5813154c0958f4352641bc1bf98b07f90881",
+          "sha256": "5f08afede9e806ffb9982489e6f5ebb1cb0f6c7d6f894c67ae7e1858075a0479",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -7434,7 +7434,7 @@
         },
         "cuda": {
           "path": "cuda/convolve.box5.cu",
-          "sha256": "4be183d7fdbdd5b581a4021b560e21404c06c84a7a7e38e3fdba6cab458367ed",
+          "sha256": "73b39a4eda7c0a1a3d87f2bc597e19b36f86eb9899e09b126ed21b7991b4a8f2",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -7569,7 +7569,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/convolve.edge3.cl",
-          "sha256": "469cf9bc4b34d2ce23c4c203baf26f6f6702849c38dfd4e19474a8931244588b",
+          "sha256": "9f30a815a037d4304384aebc7967002c85b149dc9b1682c0c24f7d736295765d",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -7585,7 +7585,7 @@
         },
         "cuda": {
           "path": "cuda/convolve.edge3.cu",
-          "sha256": "9b217a24482f65124421c9c0447784a23c7c9fbaa922287eed28b0a5b774c09f",
+          "sha256": "4c4769703246f837e0d63316bef41fcf147575b7913f22501551354e4bfcd268",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -7718,7 +7718,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/convolve.binomial5.cl",
-          "sha256": "ea5f5df499a921ef3235a45d07375b7b284cee785cbb70ee18a7b1f64a2144c5",
+          "sha256": "6b632d64ee37f7c84fb74c8fd425fbe7a858be6d3c9cab784361376ca5d87bba",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -7734,7 +7734,7 @@
         },
         "cuda": {
           "path": "cuda/convolve.binomial5.cu",
-          "sha256": "1421703f670ded6142f429939ea4299e2900c253dedf9be70ff32930e68c9785",
+          "sha256": "f85d07035ea604a7f7860cb5ea84efa3d026c20ae70282c385f86f8f5b046b2a",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -10349,7 +10349,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/convolves.cl",
-          "sha256": "f2a40209a7a44ac88b0b19606731faae5ed43c3664e0f7d789f026615677c65f",
+          "sha256": "c9db90385f540c3001f5c79dd5dbeb108956e6aba3b1464094c4911963c59fa4",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -10365,7 +10365,7 @@
         },
         "cuda": {
           "path": "cuda/convolves.cu",
-          "sha256": "0ca39d2aa40fa63694fc2c319abbaf197c3e5aff0f6e00a6851772b347a8e25e",
+          "sha256": "83a738bdec6063c105121d0fbb93d44752e3dd6349994fb8ddc1eb8f4af3a21a",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -12362,7 +12362,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/convolvesep.cl",
-          "sha256": "7cb22ca4fc66ca374cbeae1b986d2028b5bda7763a368abb71da6fa08d8a536c",
+          "sha256": "0f5681635e5ca8fe1f5393491cf2e652588c404f67e66a6fd268d909c032564b",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -12378,7 +12378,7 @@
         },
         "cuda": {
           "path": "cuda/convolvesep.cu",
-          "sha256": "1a3472b18bc79303cc2a53bb10bebc45b19fd4a0ecd447caa92c45cc2f149005",
+          "sha256": "9ae9a201fea2ab18f829babc2e13f9c35f78958146058246ae038da1a4ed6688",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -12512,7 +12512,7 @@
         },
         "cuda": {
           "path": "cuda/demo.cu",
-          "sha256": "394ffe41b6c5bc898db262f97d1c32d789d02fa2195f66315f310b330ffc9e25",
+          "sha256": "2247c752918d3a5a1920ba2f8046823062e666cb0c753a3d7dab9460eb35d75b",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -12898,7 +12898,7 @@
         },
         "cuda": {
           "path": "cuda/fft.cu",
-          "sha256": "cae61b7fc8440df4dc4843958c33d0da39da4e9847a6602abe6faa0c9c1e7fef",
+          "sha256": "c0242b7732a5fb262f5decf4c579d0009fd9115085ab721590c781b214fa066f",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -13076,7 +13076,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/gradient.cl",
-          "sha256": "7899ac1258eb5d7e3a8f7b83401a7c55ebfa6a066f2f683caf9a28f6726904f2",
+          "sha256": "e60de8fd5528e80537d1c0544ebbcd50e747fabfdbed16a39eda32398ca4de9c",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -13092,7 +13092,7 @@
         },
         "cuda": {
           "path": "cuda/gradient.cu",
-          "sha256": "c29056f1b4465682881710a7728ef87135aa6f2f3d1c2254648841cbbe9cfb00",
+          "sha256": "31b006e486f80e8e92d101e6868915ba62823d31c7a746340926e3dc21ff04c4",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -15755,7 +15755,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/graphics.cl",
-          "sha256": "82811158abafa3653b6f7c47658ca6dc1725f6fe6afa9e61907948e5d2e46ad1",
+          "sha256": "5be4d029cecad8ffd78a34ba385b3789ea7dc9a449b3ddfe878979e65c1e6826",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -15771,7 +15771,7 @@
         },
         "cuda": {
           "path": "cuda/graphics.cu",
-          "sha256": "dfd7c216d80d8da0c5816e6d14db70a46f5b40768208714aada3a4fc5f74ce17",
+          "sha256": "575cc5ee7654a2ab4c2e32c8142c4f11765d622af45738a1af6b4d36c88af290",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -19438,7 +19438,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/graphics4.cl",
-          "sha256": "121147baf5dd7da66c33660d2a1aa9c44e043b3963e0a1c39b67968e376e9e42",
+          "sha256": "d863143ee93a28485cdc4f727c51765403dbf9015dc207c2bfd97ff1fa38af0a",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -19454,7 +19454,7 @@
         },
         "cuda": {
           "path": "cuda/graphics4.cu",
-          "sha256": "365c8d52fc60170643c970a846bb60383f651d3ab69778dad756bd1f1d435f2a",
+          "sha256": "e1cb1f2ac1fff9d8b3670aa8c78a480b918104f38f2dfac299a682c7f9396881",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -19759,7 +19759,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/hsi.cl",
-          "sha256": "ed8deebcbc3467cf2a52e2928f0a59b6a1d19f6457d39da4c2f4c6f4700f447c",
+          "sha256": "2d466fc8611b525182c4d1dfdb56a09b240c29ac6f71df668c3c363a3a085354",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -19775,7 +19775,7 @@
         },
         "cuda": {
           "path": "cuda/hsi.cu",
-          "sha256": "97d296bcc9a5c1b533ddce5fb24d22894a88737badcab179bfd704cebe7c92df",
+          "sha256": "bccbcfdacb9b5a1da758e77ac7884d2f1c272db13fe24407e584b706d2c01295",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -20142,7 +20142,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/imageops.cl",
-          "sha256": "56e8eee1e30112743864205e17b1521a0f92e527adf3979365226838f6235deb",
+          "sha256": "982c03fe7e24f544737df89c6c743dd2c34cfd7b260244c09c21d61ea873996f",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -20158,7 +20158,7 @@
         },
         "cuda": {
           "path": "cuda/imageops.cu",
-          "sha256": "f85ac890222d19490286bc973476314562d8d5881133b160facbceebf3191078",
+          "sha256": "d196e3436e5604561b45b6db1ae4649e93e260f3712f5616147c36d9bf64545e",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -20243,7 +20243,7 @@
         },
         "cuda": {
           "path": "cuda/mandelbrot.cu",
-          "sha256": "3d7eba5d087a3e79a5a621cb1d492375ababb8c6a896ec38484cc1c4e404782d",
+          "sha256": "17ba9efc8cb3d58d89f1d40a6d6099324f87d7493d4e9b3ef486b011fa77554b",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -20395,7 +20395,7 @@
         },
         "cuda": {
           "path": "cuda/median3x3.cu",
-          "sha256": "1c101aa340cb57ce2e7c71dd5f7098c05e58b02c3b3cc0c67b2e83820235dcb4",
+          "sha256": "6793c1b9b171ec5ed6054ef7aab1a9e130a3f897a2a2732574531a0603100958",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -20907,7 +20907,7 @@
         },
         "cuda": {
           "path": "cuda/operators.cu",
-          "sha256": "e7d858e3c90c74c6e401c0081976c6ff3862dcb7c540cf17f442e1f1738a041b",
+          "sha256": "f2b6a67254263b12a797cf886fef030550c5d380075350dfe624d23adeb29527",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -21490,7 +21490,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/simplex.cl",
-          "sha256": "53c56072ae298e3dd696481a4875e412cec27f820309002e43349bcbc285cb9f",
+          "sha256": "ff303c964ee4b8c264f6581bd3044a9950cd6becd6531bdc544455c0a9110160",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -21506,7 +21506,7 @@
         },
         "cuda": {
           "path": "cuda/simplex.cu",
-          "sha256": "7bd8b8e72c653240b32627fbb6b63071767d0170a3a5bfe1e7eb07abbd3c53a9",
+          "sha256": "f17858e0424a00cf6b02f7b93b0c37a86495aba6b3b5b3cc7741f105edff852d",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -21759,7 +21759,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/truetrace.cl",
-          "sha256": "0af5ec2818a31a3c1d8915096e5a3df7439a84da64ecd163bded04e068a842ba",
+          "sha256": "2ee63295f905f8b2ce1e912245792a979f9cca0ffa76a626624d94246d32db55",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -21775,7 +21775,7 @@
         },
         "cuda": {
           "path": "cuda/truetrace.cu",
-          "sha256": "ff38c702da87b3a3b7e3efc5dc126584785a7de96f3ea7ef3fa5cd2e1316f5bb",
+          "sha256": "c3f048d75e8a6715871ccd2cb18332a85837470fd70f2dd9552b48acb83f8a1b",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -23295,7 +23295,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/vgg16.cl",
-          "sha256": "4b801266aac9a8a01086a61c435775a3cd848529f014c2f88e1dfe1c33198a91",
+          "sha256": "cecab20225261c6f22bfb99668b0bfd6892d35e07a606169c238e059fde349e2",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -23311,7 +23311,7 @@
         },
         "cuda": {
           "path": "cuda/vgg16.cu",
-          "sha256": "77219b323a8e028e4947f8cf261f35d29c1ed5f6dfc6d1b8d91c318cf5e9a5ab",
+          "sha256": "b52fd02912bb8d16423c9ca2e21c4589656eb7e9b58e5cd58534ddf8cb4c71c5",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
@@ -23967,7 +23967,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/zcs.cl",
-          "sha256": "d63a72367346292a3526c4f4de64fe48b21209f7ae68d996ad4729310a1221f9",
+          "sha256": "e5e4107b807c276ede18af9a40c0f10906ec7fd413799160d76aa8478a97581d",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -23983,7 +23983,7 @@
         },
         "cuda": {
           "path": "cuda/zcs.cu",
-          "sha256": "9379d2dc768160e4e27095eb1f94a34ceeae00c7591c6d96fc9ee6e835881e8d",
+          "sha256": "97971414ed6b05b556e2949e37aeb112ddeda91e45ac7f339efd5bea85a10687",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",
