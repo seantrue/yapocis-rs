@@ -17,6 +17,10 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-21 — `bundle/SOURCE` at Yapocis3 #129's merge (Claude Opus 5.5)
+
+The maintainer's "Repoint yapocis-rs": `bundle/SOURCE` names Yapocis3's merge (fc448dc) in place of its branch commit (3 lines). The merge's `src/` is the branch commit's, so the bundle is unchanged. Measured on the M4 Max the same day (Apple OpenCL, the fixture inputs recorded from c02d2e8 and fc448dc): all 115 kernel and 67 library cases are bit-identical, so the `apple-m4-max` OpenCL fixtures, recorded from the double-literal sources, still hold exactly.
+
 ### 2026-12-21 — Single-precision literals: the bundle from Yapocis3 #129, and the CPU ports follow it (Claude Opus 5.5)
 
 **Asked:** the maintainer had Yapocis3's OpenCL and CUDA float literals suffixed with `f` ("yes, add the f suffixes", "Change cuda as well"). In Yapocis3 #129's CI, rustcpu failed: this crate read `0.25f` as an invalid weight. Offered a choice between keeping the OpenCL text as it was, splitting the PR, or a paired change here, the maintainer chose "Paired yapocis-rs change".
