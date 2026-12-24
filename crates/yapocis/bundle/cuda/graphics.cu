@@ -10,7 +10,7 @@
 // a typedef may be repeated with the same type, and M_PI is guarded.
 typedef unsigned int uint;
 #ifndef M_PI
-#define M_PI 3.14159265358979323846
+#define M_PI 3.14159265358979323846f
 #endif
 #define barrier(x) __syncthreads()
 __device__ __forceinline__ int get_global_id_x(){return blockIdx.x*blockDim.x+threadIdx.x;}
@@ -188,7 +188,7 @@ __device__ __forceinline__ int2 operator*(int2 a, int2 b) { return make_int2(a.x
 __device__ __forceinline__ int3 operator*(int3 a, int3 b) { return make_int3(a.x*b.x, a.y*b.y, a.z*b.z); }
 __device__ __forceinline__ int4 operator*(int4 a, int4 b) { return make_int4(a.x*b.x, a.y*b.y, a.z*b.z, a.w*b.w); }
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 #define DXDY2
 #ifndef YAPOCIS_CUDA_HELPERS_H
@@ -290,7 +290,7 @@ void lines(int width, int height,  READWRITE float *a, int nelements, READONLY f
     int y = Y(i);
     float2 point = make_float2((float)x, (float)y);
     for (int ielement = 0; ielement < nelements; ielement++) {
-        float threshold = ((*rdist++ * .5) + .5);
+        float threshold = ((*rdist++ * .5f) + .5f);
         float aa_width = *aa_widths++;
         float threshold2 = threshold * threshold;
         float2 linestart = *coords++;
@@ -318,11 +318,11 @@ void lines(int width, int height,  READWRITE float *a, int nelements, READONLY f
                 float edge_outer = threshold + aa_width;
                 float edge_inner = threshold - aa_width;
                 float t = smoothstep(edge_outer, edge_inner, dist);
-                float clr = (value * alpha) + (color * (1.0 - alpha));
+                float clr = (value * alpha) + (color * (1.0f - alpha));
                 color = mix(color, clr, t * alpha);
             } else {
                 // Hard edge (original behavior, fast path)
-                float clr = (value * alpha) + (color * (1.0 - alpha));
+                float clr = (value * alpha) + (color * (1.0f - alpha));
                 color = (dist2 < threshold2) ? clr : color;
             }
         }
@@ -352,7 +352,7 @@ void lines_tiled(int width, int height,  READWRITE float *a, int nelements, READ
         coords += 2 * (shape_ - at_);
         colors += shape_ - at_;
         at_ = shape_ + 1;
-        float threshold = ((*rdist++ * .5) + .5);
+        float threshold = ((*rdist++ * .5f) + .5f);
         float aa_width = *aa_widths++;
         float threshold2 = threshold * threshold;
         float2 linestart = *coords++;
@@ -380,11 +380,11 @@ void lines_tiled(int width, int height,  READWRITE float *a, int nelements, READ
                 float edge_outer = threshold + aa_width;
                 float edge_inner = threshold - aa_width;
                 float t = smoothstep(edge_outer, edge_inner, dist);
-                float clr = (value * alpha) + (color * (1.0 - alpha));
+                float clr = (value * alpha) + (color * (1.0f - alpha));
                 color = mix(color, clr, t * alpha);
             } else {
                 // Hard edge (original behavior, fast path)
-                float clr = (value * alpha) + (color * (1.0 - alpha));
+                float clr = (value * alpha) + (color * (1.0f - alpha));
                 color = (dist2 < threshold2) ? clr : color;
             }
         }
@@ -518,11 +518,11 @@ void circles(int width, int height,  READWRITE float *a, int nlines, READONLY fl
             float edge_outer = radius + aa_width;
             float edge_inner = radius - aa_width;
             float t = smoothstep(edge_outer, edge_inner, dist);
-            float clr = (value * alpha) + (color * (1.0 - alpha));
+            float clr = (value * alpha) + (color * (1.0f - alpha));
             color = mix(color, clr, t * alpha);
         } else {
             // Hard edge (original behavior, fast path)
-            float clr = (value * alpha) + (color * (1.0 - alpha));
+            float clr = (value * alpha) + (color * (1.0f - alpha));
             color = (dist <= radius) ? clr : color;
         }
     }
@@ -565,11 +565,11 @@ void circles_tiled(int width, int height,  READWRITE float *a, int nlines, READO
             float edge_outer = radius + aa_width;
             float edge_inner = radius - aa_width;
             float t = smoothstep(edge_outer, edge_inner, dist);
-            float clr = (value * alpha) + (color * (1.0 - alpha));
+            float clr = (value * alpha) + (color * (1.0f - alpha));
             color = mix(color, clr, t * alpha);
         } else {
             // Hard edge (original behavior, fast path)
-            float clr = (value * alpha) + (color * (1.0 - alpha));
+            float clr = (value * alpha) + (color * (1.0f - alpha));
             color = (dist <= radius) ? clr : color;
         }
     }
@@ -955,7 +955,7 @@ void composite(int width, int height,  READWRITE float *a, int n, READONLY int4 
         int ipixel_source = ipixel + source_offset;
         int inside = !outside && 0<=ipixel_source && ipixel_source < npixels;
         float2 color_alpha = inside ? pixels[ipixel_source] : make_float2(0.0f,0.0f);
-        float clr = (color_alpha.x*color_alpha.y)+(color*(1.0-color_alpha.y));
+        float clr = (color_alpha.x*color_alpha.y)+(color*(1.0f-color_alpha.y));
         color = inside ? clr : color;
     }
     a[i] = color;

@@ -7,13 +7,13 @@ void box5(int width,  __global float* a, __global float* ret )
     size_t i = get_global_id(0);
     float sum;
     size_t right = width-2;
-    sum = 0.0;
+    sum = 0.0f;
     if ((i > (size_t)2) &&  (i < right)) {
-       sum = sum + a[i+(-2)] * 0.2;
-       sum = sum + a[i+(-1)] * 0.2;
-       sum = sum + a[i+(0)] * 0.2;
-       sum = sum + a[i+(1)] * 0.2;
-       sum = sum + a[i+(2)] * 0.2;
+       sum = sum + a[i+(-2)] * 0.2f;
+       sum = sum + a[i+(-1)] * 0.2f;
+       sum = sum + a[i+(0)] * 0.2f;
+       sum = sum + a[i+(1)] * 0.2f;
+       sum = sum + a[i+(2)] * 0.2f;
     }
     ret[i] = sum;
     return;
@@ -29,13 +29,13 @@ __kernel void box5_fast(int width,  __global float* a, __global float* ret, int 
     for (int j = 0; j < n; j++) {
         size_t i = start + (size_t)j;
         if (i >= (size_t)width) return;
-        float sum = 0.0;
+        float sum = 0.0f;
         if ((i > (size_t)2) &&  (i < right)) {
-           sum = sum + a[i+(-2)] * 0.2;
-           sum = sum + a[i+(-1)] * 0.2;
-           sum = sum + a[i+(0)] * 0.2;
-           sum = sum + a[i+(1)] * 0.2;
-           sum = sum + a[i+(2)] * 0.2;
+           sum = sum + a[i+(-2)] * 0.2f;
+           sum = sum + a[i+(-1)] * 0.2f;
+           sum = sum + a[i+(0)] * 0.2f;
+           sum = sum + a[i+(1)] * 0.2f;
+           sum = sum + a[i+(2)] * 0.2f;
         }
         ret[i] = sum;
     }

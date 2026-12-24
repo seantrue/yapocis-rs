@@ -25,7 +25,7 @@
 #define FLOAT3 float3
 #define FLOAT4 float4
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 #define DXDY2
 /* Helpful macros and in-line functions */
@@ -90,7 +90,7 @@ __kernel void lines(int width, int height, READWRITE float4 *a, int nelements,
 
   float2 point = (float2)((float)x, (float)y);
   for (int ielement = 0; ielement < nelements; ielement++) {
-    float threshold = ((*rdist++ * .5) + .5);
+    float threshold = ((*rdist++ * .5f) + .5f);
     float aa_width = *aa_widths++;
     float threshold2 = threshold * threshold;
     float2 linestart = *coords++;
@@ -158,7 +158,7 @@ __kernel void lines_tiled(int width, int height, READWRITE float4 *a, int neleme
       coords += 2 * (shape_ - at_);
       colors += shape_ - at_;
       at_ = shape_ + 1;
-    float threshold = ((*rdist++ * .5) + .5);
+    float threshold = ((*rdist++ * .5f) + .5f);
     float aa_width = *aa_widths++;
     float threshold2 = threshold * threshold;
     float2 linestart = *coords++;

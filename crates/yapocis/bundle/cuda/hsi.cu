@@ -9,7 +9,7 @@
 // a typedef may be repeated with the same type, and M_PI is guarded.
 typedef unsigned int uint;
 #ifndef M_PI
-#define M_PI 3.14159265358979323846
+#define M_PI 3.14159265358979323846f
 #endif
 #define barrier(x) __syncthreads()
 __device__ __forceinline__ int get_global_id_x(){return blockIdx.x*blockDim.x+threadIdx.x;}
@@ -187,7 +187,7 @@ __device__ __forceinline__ int2 operator*(int2 a, int2 b) { return make_int2(a.x
 __device__ __forceinline__ int3 operator*(int3 a, int3 b) { return make_int3(a.x*b.x, a.y*b.y, a.z*b.z); }
 __device__ __forceinline__ int4 operator*(int4 a, int4 b) { return make_int4(a.x*b.x, a.y*b.y, a.z*b.z, a.w*b.w); }
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 #define DOT3
 #ifndef YAPOCIS_CUDA_HELPERS_H
@@ -263,7 +263,7 @@ static __device__ __inline__ float length(float2 v) {
 // For color math, see: http://www.brucelindbloom.com/index.html?Math.html
 // For white points, see: https://en.wikipedia.org/wiki/Standard_illuminant
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 
 #define RGBHSIK make_float4(0.0f, -1.0f / 3.0f, 2.0f / 3.0f, -1.0f)
@@ -273,7 +273,7 @@ __device__ __inline__ float3 _rgb2hsi(float3 c) {
     float4 q = c.x < p.x ? make_float4(p.x, p.y, p.w, c.x) : make_float4(c.x, p.y, p.z, p.x);
     float d = q.x - min(q.w, q.y);
     float hh = q.z + (q.w - q.y) / (6.0f * d + eps);
-    hh = hh < 0.0 ? -hh : hh;
+    hh = hh < 0.0f ? -hh : hh;
     float3 hsi = make_float3(hh , d / (q.x + eps), q.x);
     hsi = clamp(hsi, 0.0f, 1.0f-eps);
     return hsi;
@@ -291,14 +291,14 @@ __device__ __inline__ float3 _hsi2rgb(float3 hsi) {
 
 
 
-#define XK make_float3(.4124,.3576,.1805)
-#define YK make_float3(.2126,.7152,.0722)
-#define ZK make_float3(.0193,.1192,.9505)
-#define REFERENCE_WHITE make_float3(95.047,100.0,108.883)
+#define XK make_float3(.4124f,.3576f,.1805f)
+#define YK make_float3(.2126f,.7152f,.0722f)
+#define ZK make_float3(.0193f,.1192f,.9505f)
+#define REFERENCE_WHITE make_float3(95.047f,100.0f,108.883f)
 
 static __device__ __inline__ float adjustrgb(float v) {
     v = v <= .04045f ? v/12.92f : native_powr((v + 0.055f) / 1.055f, 2.4f);
-    return v*100.0;
+    return v*100.0f;
 }
 
 static __device__ __inline__ float3 _rgb2xyz(float3 rgb) {

@@ -48,7 +48,7 @@ Explanation by chatGPT 2023-02-15
 #define FLOAT3 float3
 #define FLOAT4 float4
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 /* Helpful macros and in-line functions */
 

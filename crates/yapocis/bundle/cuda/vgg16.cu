@@ -11,7 +11,7 @@
 // a typedef may be repeated with the same type, and M_PI is guarded.
 typedef unsigned int uint;
 #ifndef M_PI
-#define M_PI 3.14159265358979323846
+#define M_PI 3.14159265358979323846f
 #endif
 #define barrier(x) __syncthreads()
 __device__ __forceinline__ int get_global_id_x(){return blockIdx.x*blockDim.x+threadIdx.x;}
@@ -189,7 +189,7 @@ __device__ __forceinline__ int2 operator*(int2 a, int2 b) { return make_int2(a.x
 __device__ __forceinline__ int3 operator*(int3 a, int3 b) { return make_int3(a.x*b.x, a.y*b.y, a.z*b.z); }
 __device__ __forceinline__ int4 operator*(int4 a, int4 b) { return make_int4(a.x*b.x, a.y*b.y, a.z*b.z, a.w*b.w); }
 
-#define eps 1.0e-10
+#define eps 1.0e-10f
 
 #ifndef YAPOCIS_CUDA_HELPERS_H
 #define YAPOCIS_CUDA_HELPERS_H
