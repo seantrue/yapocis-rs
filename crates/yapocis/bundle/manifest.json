@@ -15786,7 +15786,7 @@
       "name": "graphics4",
       "variant": "default",
       "id": "graphics4",
-      "interface_text": "interface graphics4 {\n    # Kernels have extensiones for running on resident buffers\n    kernel lines(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    extension res as lines(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    kernel rects(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as rects(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel circles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as circles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    # Triangles of a mesh (a triangulated polygon), with a top-left fill rule: a pixel on\n    # an edge shared by two triangles belongs to only one of them\n    kernel mesh_triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as mesh_triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel ellipses(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as ellipses(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel composite(width_of a, height_of a, inout float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    extension res as composite(width_of a, height_of a, resident float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    # The same, over an index of screen tiles (yapocis.lib.kernel_tiling): each pixel loops\n    # over only the shapes that can reach its tile, in drawing order\n    kernel lines_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as lines_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel mesh_triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as mesh_triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel rects_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as rects_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel circles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as circles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel ellipses_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as ellipses_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel stamps(width_of a, height_of a, inout float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, in float rcolor);\n    extension res as stamps(width_of a, height_of a, resident float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, in float rcolor);\n    kernel stamps_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, in float rcolor, in int tiles, in int items);\n    extension res as stamps_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, in float rcolor, in int tiles, in int items);\n    # Atlas cells bent along paths (yapocis.lib.strips): lines are strokes, quads their quads\n    kernel strips(width_of a, height_of a, inout float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, in float rcolor);\n    extension res as strips(width_of a, height_of a, resident float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, in float rcolor);\n    kernel strips_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, in float rcolor, in int tiles, in int items);\n    extension res as strips_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, in float rcolor, in int tiles, in int items);\n};\n",
+      "interface_text": "interface graphics4 {\n    # Kernels have extensiones for running on resident buffers\n    kernel lines(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    extension res as lines(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor);\n    kernel rects(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as rects(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel circles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as circles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    # Triangles of a mesh (a triangulated polygon), with a top-left fill rule: a pixel on\n    # an edge shared by two triangles belongs to only one of them\n    kernel mesh_triangles(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as mesh_triangles(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel ellipses(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    extension res as ellipses(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor);\n    kernel composite(width_of a, height_of a, inout float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    extension res as composite(width_of a, height_of a, resident float a, width_of lines, in int lines, in float pixels, in int ipixels,  width_of pixels);\n    # The same, over an index of screen tiles (yapocis.lib.kernel_tiling): each pixel loops\n    # over only the shapes that can reach its tile, in drawing order\n    kernel lines_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as lines_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float distance, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel mesh_triangles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as mesh_triangles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel rects_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as rects_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel circles_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as circles_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel ellipses_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    extension res as ellipses_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float aa_width, in float rcolor, in int tiles, in int items);\n    kernel stamps(width_of a, height_of a, inout float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor);\n    extension res as stamps(width_of a, height_of a, resident float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor);\n    kernel stamps_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor, in int tiles, in int items);\n    extension res as stamps_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor, in int tiles, in int items);\n    # Atlas cells bent along paths (yapocis.lib.strips): lines are strokes, quads their quads\n    kernel strips(width_of a, height_of a, inout float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor);\n    extension res as strips(width_of a, height_of a, resident float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor);\n    kernel strips_tiled(width_of a, height_of a, inout float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor, in int tiles, in int items);\n    extension res as strips_tiled(width_of a, height_of a, resident float a, width_of lines, in float lines, in float quads, in float atlas, width_of atlas, height_of atlas, depth_of atlas, in float rcolor, in int tiles, in int items);\n};\n",
       "kernels": [
         {
           "name": "lines",
@@ -17207,6 +17207,16 @@
               "derived": true
             },
             {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
               "name": "rcolor",
               "kind": "buffer",
               "dtype": "float32",
@@ -17313,6 +17323,16 @@
               "ctype": "int",
               "role": null,
               "dim": "height_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
               "of": "atlas",
               "derived": true
             },
@@ -17459,6 +17479,16 @@
               "derived": true
             },
             {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
               "name": "rcolor",
               "kind": "buffer",
               "dtype": "float32",
@@ -17576,6 +17606,16 @@
               "ctype": "int",
               "role": null,
               "dim": "height_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
               "of": "atlas",
               "derived": true
             },
@@ -19021,6 +19061,16 @@
               "derived": true
             },
             {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
               "name": "rcolor",
               "kind": "buffer",
               "dtype": "float32",
@@ -19125,6 +19175,16 @@
               "ctype": "int",
               "role": null,
               "dim": "height_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
               "of": "atlas",
               "derived": true
             },
@@ -19269,6 +19329,16 @@
               "derived": true
             },
             {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
               "name": "rcolor",
               "kind": "buffer",
               "dtype": "float32",
@@ -19388,6 +19458,16 @@
               "derived": true
             },
             {
+              "name": "atlas",
+              "kind": "dim",
+              "dtype": "int32",
+              "ctype": "int",
+              "role": null,
+              "dim": "depth_of",
+              "of": "atlas",
+              "derived": true
+            },
+            {
               "name": "rcolor",
               "kind": "buffer",
               "dtype": "float32",
@@ -19438,7 +19518,7 @@
       "sources": {
         "ocl": {
           "path": "ocl/graphics4.cl",
-          "sha256": "d863143ee93a28485cdc4f727c51765403dbf9015dc207c2bfd97ff1fa38af0a",
+          "sha256": "877c4324b07725cbea7d25e91b58480e43ab643a8ce688ef84b6878f9ece9e29",
           "build_options": [
             "-w",
             "-cl-fast-relaxed-math",
@@ -19449,12 +19529,12 @@
         },
         "metal": {
           "path": "metal/graphics4.metal",
-          "sha256": "ceb9c88f3879c3db395683fb7529eafa1256df667e0c720fa478564264e484bd",
+          "sha256": "ef0fdc032a0289804f11bb2b58d15b2193f9922c7aaec2fab1baf3a3a0553d25",
           "build_options": []
         },
         "cuda": {
           "path": "cuda/graphics4.cu",
-          "sha256": "e1cb1f2ac1fff9d8b3670aa8c78a480b918104f38f2dfac299a682c7f9396881",
+          "sha256": "ecefbc67c3a7324e8be26c999b172b1535d132bda58f81535d85d9dc357772aa",
           "build_options": [
             "--use_fast_math",
             "--diag-suppress=177",

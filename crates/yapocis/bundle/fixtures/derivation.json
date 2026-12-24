@@ -64070,102 +64070,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -64198,103 +64103,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -64408,6 +64217,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 2,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 3,
@@ -64461,102 +64277,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -64589,103 +64310,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -64799,6 +64424,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 2,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 3,
@@ -64864,114 +64496,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -65018,115 +64543,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -65256,6 +64673,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 2,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 3,
@@ -65333,114 +64757,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -65487,115 +64804,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 2,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -65725,6 +64934,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 2,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 3,
@@ -65796,108 +65012,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -65937,109 +65052,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -66167,6 +65180,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 3,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 4,
@@ -66226,108 +65246,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -66367,109 +65286,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -66597,6 +65414,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 3,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 4,
@@ -66668,120 +65492,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 6,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -66835,121 +65546,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "inout"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 6,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -67093,6 +65690,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 3,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 4,
@@ -67176,120 +65780,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        11
-       ],
-       "metal": [
-        11
-       ],
-       "ocl": [
-        11
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 11
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 1
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 11
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 11
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 1
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 6,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        11,
-        1,
-        1
-       ],
-       "tgs": [
-        11,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "2d": {
       "args": [
@@ -67343,121 +65834,7 @@
         ]
        }
       ],
-      "cuda_launch": {
-       "block": [
-        256,
-        1,
-        1
-       ],
-       "grid": [
-        1,
-        1,
-        1
-       ]
-      },
-      "default_global_size": {
-       "cuda": [
-        35
-       ],
-       "metal": [
-        35,
-        1
-       ],
-       "ocl": [
-        35
-       ]
-      },
-      "kernel_args": [
-       {
-        "arg": 0,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 7
-       },
-       {
-        "arg": 0,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "a",
-        "value": 5
-       },
-       {
-        "arg": 0,
-        "kind": "buffer",
-        "param": "a",
-        "role": "resident"
-       },
-       {
-        "arg": 1,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "lines",
-        "value": 7
-       },
-       {
-        "arg": 1,
-        "kind": "buffer",
-        "param": "lines",
-        "role": "in"
-       },
-       {
-        "arg": 2,
-        "kind": "buffer",
-        "param": "quads",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "kind": "buffer",
-        "param": "atlas",
-        "role": "in"
-       },
-       {
-        "arg": 3,
-        "dim": "width_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 7
-       },
-       {
-        "arg": 3,
-        "dim": "height_of",
-        "kind": "dim",
-        "param": "atlas",
-        "value": 5
-       },
-       {
-        "arg": 4,
-        "kind": "buffer",
-        "param": "rcolor",
-        "role": "in"
-       },
-       {
-        "arg": 5,
-        "kind": "buffer",
-        "param": "tiles",
-        "role": "in"
-       },
-       {
-        "arg": 6,
-        "kind": "buffer",
-        "param": "items",
-        "role": "in"
-       }
-      ],
-      "metal_launch": {
-       "grid": [
-        35,
-        1,
-        1
-       ],
-       "tgs": [
-        35,
-        1,
-        1
-       ]
-      }
+      "error": "IndexError: tuple index out of range"
      },
      "3d": {
       "args": [
@@ -67601,6 +65978,13 @@
         "kind": "dim",
         "param": "atlas",
         "value": 7
+       },
+       {
+        "arg": 3,
+        "dim": "depth_of",
+        "kind": "dim",
+        "param": "atlas",
+        "value": 5
        },
        {
         "arg": 4,

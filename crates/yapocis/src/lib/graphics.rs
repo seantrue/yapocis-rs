@@ -377,7 +377,7 @@ pub(crate) struct Flat<'f> {
     /// `color_width` values a shape
     pub colors: &'f [f32],
     pub color_width: usize,
-    /// stamps and strips: the atlas, `(cells, side, side)`, passed whole to every chunk
+    /// stamps and strips: the atlas, `(cells, rows, cols)`, passed whole to every chunk
     pub atlas: Option<(&'f [f32], [usize; 3])>,
     /// strips only: the quads, [`super::strips::QUAD_WIDTH`] a quad, passed whole before
     /// the atlas
@@ -539,7 +539,8 @@ impl<K: Channels> Engine<K> {
     }
 
     /// Stamps (`yapocis.lib.stamps`): `stamps` rows `[x, y, dx, dy, size, cell]` from `atlas`
-    /// (`(cells, side, side)` coverage), in `style`'s colours.
+    /// (`(cells, rows, cols)` coverage: square cells or not; `size` is the pixels a cell's
+    /// columns span), in `style`'s colours.
     pub fn stamps(
         &self,
         target: Target<'_, '_>,
@@ -552,16 +553,16 @@ impl<K: Channels> Engine<K> {
         if stamps.is_empty() {
             return Ok(());
         }
-        let [cells, side, side2] = atlas_shape;
-        if cells == 0 || side != side2 || atlas.len() != cells * side * side {
+        let [cells, rows, side] = atlas_shape;
+        if cells == 0 || rows == 0 || side == 0 || atlas.len() != cells * rows * side {
             return Err(Error::Invalid(format!(
-                "stamps: the atlas is (cells, side, side), not {atlas_shape:?} with {} values",
+                "stamps: the atlas is (cells, rows, cols), not {atlas_shape:?} with {} values",
                 atlas.len()
             )));
         }
         let xy = self.device().backend() == Backend::Cuda;
         let coords = super::stamps::stamp_transforms(stamps, side, xy);
-        let boxes = super::stamps::stamp_boxes(stamps, side, xy);
+        let boxes = super::stamps::stamp_boxes(stamps, side, xy, rows);
         let colors = K::colors_for(style, stamps.len())?;
         self.draw_flat(
             "stamps",
@@ -583,7 +584,7 @@ impl<K: Channels> Engine<K> {
     }
 
     /// Strips (`yapocis.lib.strips`): rows `[stroke, x, y, dx, dy, size, cell, u]`, each
-    /// stroke a run of rows, from `atlas` (`(cells, side, side)` coverage) bent along them, in
+    /// stroke a run of rows, from `atlas` (`(cells, rows, cols)` coverage) bent along them, in
     /// `style`'s colours (one a stroke).
     pub fn strips(
         &self,
@@ -598,16 +599,16 @@ impl<K: Channels> Engine<K> {
         if points.is_empty() {
             return Ok(());
         }
-        let [cells, side, side2] = atlas_shape;
-        if cells == 0 || side != side2 || atlas.len() != cells * side * side {
+        let [cells, cell_rows, side] = atlas_shape;
+        if cells == 0 || cell_rows == 0 || side == 0 || atlas.len() != cells * cell_rows * side {
             return Err(Error::Invalid(format!(
-                "strips: the atlas is (cells, side, side), not {atlas_shape:?} with {} values",
+                "strips: the atlas is (cells, rows, cols), not {atlas_shape:?} with {} values",
                 atlas.len()
             )));
         }
         let xy = self.device().backend() == Backend::Cuda;
-        let rows = ink_rows(atlas, cells, side);
-        let (strokes, quads, boxes) = quad_records(points, &rows, side, xy);
+        let rows = ink_rows(atlas, cells, cell_rows, side);
+        let (strokes, quads, boxes) = quad_records(points, &rows, side, xy, cell_rows);
         if quads.is_empty() {
             return Ok(());
         }
@@ -777,7 +778,8 @@ impl<K: Channels> Engine<K> {
             args.push((quads, vec![quads.len() / w, w]));
         }
         match f.atlas {
-            // stamps: the atlas whole, its cells and side from its shape (width_of, height_of)
+            // stamps: the atlas whole, its cells, rows and columns from its shape (width_of,
+            // height_of, depth_of)
             Some((atlas, shape)) => args.push((atlas, shape.to_vec())),
             None => args.push((&f.aa[part.clone()], vec![m])),
         }
@@ -1111,7 +1113,7 @@ impl Graphics4 {
         })
     }
 
-    /// `Graphics4.stamps`: stamp `atlas` (`(cells, side, side)` coverage) cells onto the RGBA
+    /// `Graphics4.stamps`: stamp `atlas` (`(cells, rows, cols)` coverage) cells onto the RGBA
     /// image, rows `[x, y, dx, dy, size, cell]` ([`super::stamps`]), in `style`'s colours
     /// (opacity in the fourth channel).
     pub fn stamps(
@@ -1132,7 +1134,7 @@ impl Graphics4 {
         )
     }
 
-    /// `Graphics4.strips`: `atlas` (`(cells, side, side)` coverage) cells bent along strokes
+    /// `Graphics4.strips`: `atlas` (`(cells, rows, cols)` coverage) cells bent along strokes
     /// onto the RGBA image, rows `[stroke, x, y, dx, dy, size, cell, u]`
     /// ([`super::strips`]), in `style`'s colours, one a stroke (opacity in the fourth
     /// channel).

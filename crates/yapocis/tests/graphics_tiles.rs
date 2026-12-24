@@ -458,9 +458,9 @@ fn strips_quads_match_python() {
         flat.chunks(8).map(|c| c.try_into().unwrap()).collect()
     };
     let points = rows8(u64s(&j["points"]));
-    let rows = ink_rows(&atlas, atlas.len() / (side * side), side);
+    let rows = ink_rows(&atlas, atlas.len() / (side * side), side, side);
     for (case, xy) in [("rc", false), ("xy", true)] {
-        let (strokes, quads, boxes) = quad_records(&points, &rows, side, xy);
+        let (strokes, quads, boxes) = quad_records(&points, &rows, side, xy, side);
         let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
         assert_eq!(bits(&strokes), u32s(&j[case]["strokes"]), "{case} strokes");
         assert_eq!(bits(&quads), u32s(&j[case]["quads"]), "{case} quads");
@@ -485,4 +485,190 @@ fn strips_quads_match_python() {
         .map(|v| v.to_bits())
         .collect();
     assert_eq!(got, want, "strips_from_stamps");
+}
+
+/// Atlases of rectangular cells, `(cells, rows, cols)` (Yapocis3 feat/atlas-cell-aspect): the
+/// host arrays are `yapocis.lib.stamps`' and `yapocis.lib.strips`' bit for bit, both axis
+/// orders; on every backend the stamps match a float64 reference of the documented
+/// arithmetic, tiled and chunked drawing equals the plain kernel, and straight strips draw
+/// what their stamps draw. From `claude-debug/atlas_cell_aspect/make_rect_fixture.py`.
+#[test]
+fn rectangular_cells() {
+    use yapocis::lib::stamps::{stamp_boxes, stamp_transforms};
+    use yapocis::lib::strips::{ink_rows, quad_records, strips_from_stamps, stroke_runs};
+    let text = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/rect_cells.json"),
+    )
+    .unwrap();
+    let j: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let u64s = |v: &serde_json::Value| -> Vec<u64> {
+        v.as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_u64().unwrap())
+            .collect()
+    };
+    let f64s =
+        |v: &serde_json::Value| -> Vec<f64> { u64s(v).into_iter().map(f64::from_bits).collect() };
+    let u32s =
+        |v: &serde_json::Value| -> Vec<u32> { u64s(v).into_iter().map(|x| x as u32).collect() };
+    let f32s =
+        |v: &serde_json::Value| -> Vec<f32> { u32s(v).into_iter().map(f32::from_bits).collect() };
+    let dim = |k: &str| j[k].as_u64().unwrap() as usize;
+    let (h, w, rows, cols) = (dim("height"), dim("width"), dim("rows"), dim("cols"));
+    assert_ne!(rows, cols);
+    let atlas = f32s(&j["atlas"]);
+    let cells = atlas.len() / (rows * cols);
+    let shape = [cells, rows, cols];
+    let stamps: Vec<[f64; 6]> = f64s(&j["stamps"])
+        .chunks(6)
+        .map(|c| c.try_into().unwrap())
+        .collect();
+    let points: Vec<[f64; 8]> = f64s(&j["points"])
+        .chunks(8)
+        .map(|c| c.try_into().unwrap())
+        .collect();
+    let colors: Vec<[f32; 4]> = f32s(&j["colors"])
+        .chunks(4)
+        .map(|c| c.try_into().unwrap())
+        .collect();
+    let reference = f32s(&j["reference"]);
+
+    // the host arrays, bit for bit
+    let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
+    let box_bits = |b: &[[f64; 4]]| {
+        b.iter()
+            .flatten()
+            .map(|v| v.to_bits())
+            .collect::<Vec<u64>>()
+    };
+    let ink = ink_rows(&atlas, cells, rows, cols);
+    for (case, xy) in [("rc", false), ("xy", true)] {
+        let want = &j[case];
+        // a NaN is a NaN: 0/0 (the stamp with no direction) has its sign bit set on x86 and
+        // clear on ARM, where the fixture was recorded
+        let nans = |v: Vec<u32>| -> Vec<u32> {
+            v.into_iter()
+                .map(|x| {
+                    if f32::from_bits(x).is_nan() {
+                        f32::NAN.to_bits()
+                    } else {
+                        x
+                    }
+                })
+                .collect()
+        };
+        assert_eq!(
+            nans(bits(&stamp_transforms(&stamps, cols, xy))),
+            nans(u32s(&want["transforms"])),
+            "{case} transforms"
+        );
+        assert_eq!(
+            box_bits(&stamp_boxes(&stamps, cols, xy, rows)),
+            u64s(&want["stamp_boxes"]),
+            "{case} stamp boxes"
+        );
+        let (strokes, quads, boxes) = quad_records(&points, &ink, cols, xy, rows);
+        assert!(!quads.is_empty());
+        assert_eq!(bits(&strokes), u32s(&want["strokes"]), "{case} strokes");
+        assert_eq!(bits(&quads), u32s(&want["quads"]), "{case} quads");
+        assert_eq!(box_bits(&boxes), u64s(&want["boxes"]), "{case} boxes");
+    }
+    // (NaNs alike here too: the stamp with no direction)
+    let nans64 = |v: Vec<u64>| -> Vec<u64> {
+        v.into_iter()
+            .map(|x| {
+                if f64::from_bits(x).is_nan() {
+                    f64::NAN.to_bits()
+                } else {
+                    x
+                }
+            })
+            .collect()
+    };
+    let from_stamps: Vec<u64> = strips_from_stamps(&stamps, cols, 5)
+        .iter()
+        .flatten()
+        .map(|v| v.to_bits())
+        .collect();
+    assert_eq!(
+        nans64(from_stamps),
+        nans64(u64s(&j["from_stamps"])),
+        "strips_from_stamps"
+    );
+
+    // the kernels, on every backend
+    let worst = |a: &ArrayD<f32>, b: &[f32]| {
+        a.iter()
+            .zip(b)
+            .map(|(x, y)| (x - y).abs())
+            .fold(0.0f32, f32::max)
+    };
+    for device in devices() {
+        let mut g4 = Graphics4::load(&device).unwrap();
+        let mut draw = |tiling: Tiling, pts: Option<&[[f64; 8]]>| {
+            g4.engine.set_tiling(tiling);
+            let n = pts.map_or(stamps.len(), |p| stroke_runs(p).len());
+            let style: Style<[f32; 4]> = Style {
+                colors: Some(colors[..n].to_vec()),
+                ..Style::default()
+            };
+            let mut image = ArrayD::<f32>::from_elem(IxDyn(&[h, w, 4]), 0.5);
+            match pts {
+                None => g4.stamps(&mut image.view_mut(), &stamps, &atlas, shape, &style),
+                Some(p) => g4.strips(&mut image.view_mut(), p, &atlas, shape, &style),
+            }
+            .unwrap();
+            image
+        };
+        let backend = device.backend();
+        let stamped = draw(Tiling::plain(), None);
+        assert!(
+            stamped.iter().any(|&v| v != 0.5),
+            "{backend:?}: nothing drawn"
+        );
+        let off = worst(&stamped, &reference);
+        assert!(
+            off < 2e-4,
+            "{backend:?} stamps against the reference: {off}"
+        );
+        let bent = draw(Tiling::plain(), Some(&points));
+        assert!(
+            bent.iter().any(|&v| v != 0.5),
+            "{backend:?}: no strip drawn"
+        );
+        for chunk in [usize::MAX, 8] {
+            assert!(
+                same(&stamped, &draw(tiled(chunk), None)),
+                "{backend:?} stamps chunk {chunk}"
+            );
+            assert!(
+                same(&bent, &draw(tiled(chunk), Some(&points))),
+                "{backend:?} strips chunk {chunk}"
+            );
+        }
+        // straight strips of the stamps (the fixture's stamps are one color each: strokes
+        // take the first rows' colors, as the stamps do)
+        for samples in [2, 5] {
+            let straight = strips_from_stamps(&stamps, cols, samples);
+            let stripped = draw(tiled(usize::MAX), Some(&straight));
+            let off = worst(&stripped, stamped.as_slice().unwrap());
+            assert!(off < 5e-5, "{backend:?} {samples} rows: {off}");
+        }
+    }
+    // an atlas that is not cells x rows x cols values is refused
+    let device = devices().into_iter().next();
+    if let Some(device) = device {
+        let g4 = Graphics4::load(&device).unwrap();
+        let mut image = ArrayD::<f32>::from_elem(IxDyn(&[h, w, 4]), 0.5);
+        let style: Style<[f32; 4]> = Style::default();
+        let bad = g4.stamps(
+            &mut image.view_mut(),
+            &stamps,
+            &atlas,
+            [cells, rows, cols + 1],
+            &style,
+        );
+        assert!(bad.is_err());
+    }
 }

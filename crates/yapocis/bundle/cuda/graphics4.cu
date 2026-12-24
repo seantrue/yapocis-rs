@@ -904,23 +904,26 @@ extern "C" __kernel void composite(int width, int height, READWRITE float4 *a, i
   a[i] = pixel;
 }
 
-// stamps: coverage masks from an atlas (cells x side x side, row-major, 0..1), each turned,
+// stamps: coverage masks from an atlas (cells x rows x cols, row-major, 0..1; cells square
+// or not: a texel is square in the picture, size / cols pixels), each turned,
 // scaled and placed at a sub-pixel centre, sampled bilinearly, painted in its colour (opacity
 // in w). coords: 7 floats a stamp (p0, p1, a00, a01, a10, a11, cell).
 
 extern "C" __kernel void stamps(int width, int height, READWRITE float4 *a, int nelements,
-                     READONLY float *coords, READONLY float *atlas, int cells, int side,
+                     READONLY float *coords, READONLY float *atlas, int cells, int rows, int cols,
                      READONLY float4 *colors) {
   size_t i = get_global_id(0);
   if (i >= (size_t)width * height) return;
   float4 pixel = a[i];
   int x = X(i);
   int y = Y(i);
-  // Atlas texel coordinates of a pixel: u = a00 * d0 + a01 * d1 + half_side (column),
-  // v = a10 * d0 + a11 * d1 + half_side (row), d the pixel minus the stamp's centre, in the
+  // Atlas texel coordinates of a pixel: u = a00 * d0 + a01 * d1 + half_u (column),
+  // v = a10 * d0 + a11 * d1 + half_v (row), d the pixel minus the stamp's centre, in the
   // kernel's axes (yapocis.lib.stamps.stamp_transforms computes the coefficients).
-  float side_f = (float)side;
-  float half_side = (side_f - 1.0f) * 0.5f;
+  float rows_f = (float)rows;
+  float cols_f = (float)cols;
+  float half_u = (cols_f - 1.0f) * 0.5f;
+  float half_v = (rows_f - 1.0f) * 0.5f;
   for (int ielement = 0; ielement < nelements; ielement++) {
     float p0 = *coords++;
     float p1 = *coords++;
@@ -932,12 +935,12 @@ extern "C" __kernel void stamps(int width, int height, READWRITE float4 *a, int 
     float4 rgba = *colors++;
     float d0 = (float)x - p0;
     float d1 = (float)y - p1;
-    float u = a00 * d0 + a01 * d1 + half_side;
-    float v = a10 * d0 + a11 * d1 + half_side;
+    float u = a00 * d0 + a01 * d1 + half_u;
+    float v = a10 * d0 + a11 * d1 + half_v;
     // beyond the cell and its one-texel ramp to 0, or not a number: the pixel is unchanged
-    if (!(u > -1.0f && u < side_f && v > -1.0f && v < side_f)) continue;
+    if (!(u > -1.0f && u < cols_f && v > -1.0f && v < rows_f)) continue;
     if (!(cell >= 0.0f && cell < (float)cells)) continue;
-    int base = (int)cell * side * side;
+    int base = (int)cell * rows * cols;
     float u0 = floor(u);
     float v0 = floor(v);
     float fu = u - u0;
@@ -945,10 +948,10 @@ extern "C" __kernel void stamps(int width, int height, READWRITE float4 *a, int 
     int iu = (int)u0;
     int iv = (int)v0;
     // bilinear, texels outside the cell 0
-    float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * side + iu] : 0.0f;
-    float t01 = (iv >= 0 && iu + 1 < side) ? atlas[base + iv * side + iu + 1] : 0.0f;
-    float t10 = (iv + 1 < side && iu >= 0) ? atlas[base + (iv + 1) * side + iu] : 0.0f;
-    float t11 = (iv + 1 < side && iu + 1 < side) ? atlas[base + (iv + 1) * side + iu + 1] : 0.0f;
+    float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * cols + iu] : 0.0f;
+    float t01 = (iv >= 0 && iu + 1 < cols) ? atlas[base + iv * cols + iu + 1] : 0.0f;
+    float t10 = (iv + 1 < rows && iu >= 0) ? atlas[base + (iv + 1) * cols + iu] : 0.0f;
+    float t11 = (iv + 1 < rows && iu + 1 < cols) ? atlas[base + (iv + 1) * cols + iu + 1] : 0.0f;
     float top = t00 * (1.0f - fu) + t01 * fu;
     float bottom = t10 * (1.0f - fu) + t11 * fu;
     float coverage = top * (1.0f - fv) + bottom * fv;
@@ -964,18 +967,20 @@ extern "C" __kernel void stamps(int width, int height, READWRITE float4 *a, int 
 
 
 extern "C" __kernel void stamps_tiled(int width, int height, READWRITE float4 *a, int nelements,
-                     READONLY float *coords, READONLY float *atlas, int cells, int side,
+                     READONLY float *coords, READONLY float *atlas, int cells, int rows, int cols,
                      READONLY float4 *colors, READONLY int *tiles, READONLY int *items) {
   size_t i = get_global_id(0);
   if (i >= (size_t)width * height) return;
   float4 pixel = a[i];
   int x = X(i);
   int y = Y(i);
-  // Atlas texel coordinates of a pixel: u = a00 * d0 + a01 * d1 + half_side (column),
-  // v = a10 * d0 + a11 * d1 + half_side (row), d the pixel minus the stamp's centre, in the
+  // Atlas texel coordinates of a pixel: u = a00 * d0 + a01 * d1 + half_u (column),
+  // v = a10 * d0 + a11 * d1 + half_v (row), d the pixel minus the stamp's centre, in the
   // kernel's axes (yapocis.lib.stamps.stamp_transforms computes the coefficients).
-  float side_f = (float)side;
-  float half_side = (side_f - 1.0f) * 0.5f;
+  float rows_f = (float)rows;
+  float cols_f = (float)cols;
+  float half_u = (cols_f - 1.0f) * 0.5f;
+  float half_v = (rows_f - 1.0f) * 0.5f;
   int tile_size_ = tiles[0];
   int tile_count_ = tiles[1];
   int tile_ = (x / tile_size_) * tile_count_ + (y / tile_size_);
@@ -996,12 +1001,12 @@ extern "C" __kernel void stamps_tiled(int width, int height, READWRITE float4 *a
     float4 rgba = *colors++;
     float d0 = (float)x - p0;
     float d1 = (float)y - p1;
-    float u = a00 * d0 + a01 * d1 + half_side;
-    float v = a10 * d0 + a11 * d1 + half_side;
+    float u = a00 * d0 + a01 * d1 + half_u;
+    float v = a10 * d0 + a11 * d1 + half_v;
     // beyond the cell and its one-texel ramp to 0, or not a number: the pixel is unchanged
-    if (!(u > -1.0f && u < side_f && v > -1.0f && v < side_f)) continue;
+    if (!(u > -1.0f && u < cols_f && v > -1.0f && v < rows_f)) continue;
     if (!(cell >= 0.0f && cell < (float)cells)) continue;
-    int base = (int)cell * side * side;
+    int base = (int)cell * rows * cols;
     float u0 = floor(u);
     float v0 = floor(v);
     float fu = u - u0;
@@ -1009,10 +1014,10 @@ extern "C" __kernel void stamps_tiled(int width, int height, READWRITE float4 *a
     int iu = (int)u0;
     int iv = (int)v0;
     // bilinear, texels outside the cell 0
-    float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * side + iu] : 0.0f;
-    float t01 = (iv >= 0 && iu + 1 < side) ? atlas[base + iv * side + iu + 1] : 0.0f;
-    float t10 = (iv + 1 < side && iu >= 0) ? atlas[base + (iv + 1) * side + iu] : 0.0f;
-    float t11 = (iv + 1 < side && iu + 1 < side) ? atlas[base + (iv + 1) * side + iu + 1] : 0.0f;
+    float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * cols + iu] : 0.0f;
+    float t01 = (iv >= 0 && iu + 1 < cols) ? atlas[base + iv * cols + iu + 1] : 0.0f;
+    float t10 = (iv + 1 < rows && iu >= 0) ? atlas[base + (iv + 1) * cols + iu] : 0.0f;
+    float t11 = (iv + 1 < rows && iu + 1 < cols) ? atlas[base + (iv + 1) * cols + iu + 1] : 0.0f;
     float top = t00 * (1.0f - fu) + t01 * fu;
     float bottom = t10 * (1.0f - fu) + t11 * fu;
     float coverage = top * (1.0f - fv) + bottom * fv;
@@ -1035,13 +1040,14 @@ extern "C" __kernel void stamps_tiled(int width, int height, READWRITE float4 *a
 
 extern "C" __kernel void strips(int width, int height, READWRITE float4 *a, int nelements,
                      READONLY float *coords, READONLY float *quads, READONLY float *atlas,
-                     int cells, int side, READONLY float4 *colors) {
+                     int cells, int rows, int cols, READONLY float4 *colors) {
   size_t i = get_global_id(0);
   if (i >= (size_t)width * height) return;
   float4 pixel = a[i];
   int x = X(i);
   int y = Y(i);
-  float side_f = (float)side;
+  float rows_f = (float)rows;
+  float cols_f = (float)cols;
   float fx = (float)x;
   float fy = (float)y;
   for (int ielement = 0; ielement < nelements; ielement++) {
@@ -1050,7 +1056,7 @@ extern "C" __kernel void strips(int width, int height, READWRITE float4 *a, int 
     float cell = *coords++;
     float4 rgba = *colors++;
     if (!(cell >= 0.0f && cell < (float)cells)) continue;
-    int base = (int)cell * side * side;
+    int base = (int)cell * rows * cols;
     int q_end = (int)first + (int)count;
     float coverage = 0.0f;
     for (int q = (int)first; q < q_end; q++) {
@@ -1073,7 +1079,7 @@ extern "C" __kernel void strips(int width, int height, READWRITE float4 *a, int 
       }
       // within the quad (overlapping its neighbours by 0.001 texel) and the cell's ramp
       if (!(u >= u_lo - 0.001f && u <= u_hi + 0.001f && v >= v_lo && v <= v_hi)) continue;
-      if (!(u > -1.0f && u < side_f && v > -1.0f && v < side_f)) continue;
+      if (!(u > -1.0f && u < cols_f && v > -1.0f && v < rows_f)) continue;
       float u0 = floor(u);
       float v0 = floor(v);
       float fu = u - u0;
@@ -1081,10 +1087,10 @@ extern "C" __kernel void strips(int width, int height, READWRITE float4 *a, int 
       int iu = (int)u0;
       int iv = (int)v0;
       // bilinear, texels outside the cell 0
-      float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * side + iu] : 0.0f;
-      float t01 = (iv >= 0 && iu + 1 < side) ? atlas[base + iv * side + iu + 1] : 0.0f;
-      float t10 = (iv + 1 < side && iu >= 0) ? atlas[base + (iv + 1) * side + iu] : 0.0f;
-      float t11 = (iv + 1 < side && iu + 1 < side) ? atlas[base + (iv + 1) * side + iu + 1] : 0.0f;
+      float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * cols + iu] : 0.0f;
+      float t01 = (iv >= 0 && iu + 1 < cols) ? atlas[base + iv * cols + iu + 1] : 0.0f;
+      float t10 = (iv + 1 < rows && iu >= 0) ? atlas[base + (iv + 1) * cols + iu] : 0.0f;
+      float t11 = (iv + 1 < rows && iu + 1 < cols) ? atlas[base + (iv + 1) * cols + iu + 1] : 0.0f;
       float top = t00 * (1.0f - fu) + t01 * fu;
       float bottom = t10 * (1.0f - fu) + t11 * fu;
       float sample = top * (1.0f - fv) + bottom * fv;
@@ -1104,13 +1110,14 @@ extern "C" __kernel void strips(int width, int height, READWRITE float4 *a, int 
 
 extern "C" __kernel void strips_tiled(int width, int height, READWRITE float4 *a, int nelements,
                      READONLY float *coords, READONLY float *quads, READONLY float *atlas,
-                     int cells, int side, READONLY float4 *colors, READONLY int *tiles, READONLY int *items) {
+                     int cells, int rows, int cols, READONLY float4 *colors, READONLY int *tiles, READONLY int *items) {
   size_t i = get_global_id(0);
   if (i >= (size_t)width * height) return;
   float4 pixel = a[i];
   int x = X(i);
   int y = Y(i);
-  float side_f = (float)side;
+  float rows_f = (float)rows;
+  float cols_f = (float)cols;
   float fx = (float)x;
   float fy = (float)y;
   int tile_size_ = tiles[0];
@@ -1128,7 +1135,7 @@ extern "C" __kernel void strips_tiled(int width, int height, READWRITE float4 *a
     float cell = *coords++;
     float4 rgba = *colors++;
     if (!(cell >= 0.0f && cell < (float)cells)) continue;
-    int base = (int)cell * side * side;
+    int base = (int)cell * rows * cols;
     int q_end = (int)first + (int)count;
     float coverage = 0.0f;
     for (int q = (int)first; q < q_end; q++) {
@@ -1151,7 +1158,7 @@ extern "C" __kernel void strips_tiled(int width, int height, READWRITE float4 *a
       }
       // within the quad (overlapping its neighbours by 0.001 texel) and the cell's ramp
       if (!(u >= u_lo - 0.001f && u <= u_hi + 0.001f && v >= v_lo && v <= v_hi)) continue;
-      if (!(u > -1.0f && u < side_f && v > -1.0f && v < side_f)) continue;
+      if (!(u > -1.0f && u < cols_f && v > -1.0f && v < rows_f)) continue;
       float u0 = floor(u);
       float v0 = floor(v);
       float fu = u - u0;
@@ -1159,10 +1166,10 @@ extern "C" __kernel void strips_tiled(int width, int height, READWRITE float4 *a
       int iu = (int)u0;
       int iv = (int)v0;
       // bilinear, texels outside the cell 0
-      float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * side + iu] : 0.0f;
-      float t01 = (iv >= 0 && iu + 1 < side) ? atlas[base + iv * side + iu + 1] : 0.0f;
-      float t10 = (iv + 1 < side && iu >= 0) ? atlas[base + (iv + 1) * side + iu] : 0.0f;
-      float t11 = (iv + 1 < side && iu + 1 < side) ? atlas[base + (iv + 1) * side + iu + 1] : 0.0f;
+      float t00 = (iv >= 0 && iu >= 0) ? atlas[base + iv * cols + iu] : 0.0f;
+      float t01 = (iv >= 0 && iu + 1 < cols) ? atlas[base + iv * cols + iu + 1] : 0.0f;
+      float t10 = (iv + 1 < rows && iu >= 0) ? atlas[base + (iv + 1) * cols + iu] : 0.0f;
+      float t11 = (iv + 1 < rows && iu + 1 < cols) ? atlas[base + (iv + 1) * cols + iu + 1] : 0.0f;
       float top = t00 * (1.0f - fu) + t01 * fu;
       float bottom = t10 * (1.0f - fu) + t11 * fu;
       float sample = top * (1.0f - fv) + bottom * fv;

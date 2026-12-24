@@ -17,6 +17,19 @@ Later direction and corrections are credited in the entries below.
 
 ## Contributions
 
+### 2026-12-24 — Stamps and strips take atlases of rectangular cells (Claude Fable 5.2)
+
+**What the maintainer asked for.** After Yapocis3's branch `feat/atlas-cell-aspect` (lexicons of long strokes in cells as wide as they need: Virtual Impressionist's `docs/DECISIONS.md`, round 7, S1): "run on yellowfin; update rustcpu and yapocis-rs to match", then "go for 1-3", the first being this commit and its merge.
+
+**What the AI did.**
+- The bundle regenerated from Yapocis3 0b90c3f (its branch with main merged in): only graphics4's three kernel sources, the manifest and the derivation fixture differ. The stamps and strips kernels take `int rows, int cols` where they took `int side`.
+- The CPU port (`yapocis-rt/src/cpu/kernels/graphics4.rs`, ~45 LOC changed) follows the OpenCL text: one more int argument, the cell's center per axis, `rows * cols` texels a cell.
+- `lib::stamps::stamp_boxes`, `lib::strips::ink_rows` and `quad_records` gain the cell's rows (~50 LOC with `lib::graphics`, whose `stamps` and `strips` keep their signatures and now accept `[cells, rows, cols]`). These three are public and their callers change; nothing else in the maintainer's workspace calls them.
+- Tests (~190 LOC and a recorded fixture, `tests/data/rect_cells.json`, from `claude-debug/atlas_cell_aspect/make_rect_fixture.py`): on a 5 x 14 cell atlas the host arrays equal Yapocis3's bit for bit in both axis orders, the stamps match a float64 reference of the documented arithmetic on every backend, tiled and chunked drawing equals the plain kernel, straight strips draw their stamps, and an atlas of the wrong size is refused.
+
+**Defects in AI-written code, and how each was caught.** The new test compared the fixture's bits exactly, and failed on the Linux host: a stamp with no direction divides 0 by 0, whose NaN has its sign bit set on x86 and clear on ARM, where the fixture was recorded. Caught by running the suite on that host before committing; the comparison now takes any NaN for any other, as the kernels do. The unit test inside `lib/strips.rs` was missed by the first patch (it still called the old signatures) and caught by clippy.
+
+**Checked.** The `yapocis` crate's suite passes on this Mac (OpenCL, Metal, CPU) and on the Linux host (CUDA and OpenCL on the RTX 3080, CPU). Yapocis3's `tests/lib/graphics` passes on rustcpu with this branch's binding built in (155 passed). No parity fixture was re-recorded: the existing graphics4 cases use square cells and replay unchanged.
 ### 2026-12-21 — `bundle/SOURCE` at Yapocis3 #129's merge (Claude Opus 5.5)
 
 The maintainer's "Repoint yapocis-rs": `bundle/SOURCE` names Yapocis3's merge (fc448dc) in place of its branch commit (3 lines). The merge's `src/` is the branch commit's, so the bundle is unchanged. Measured on the M4 Max the same day (Apple OpenCL, the fixture inputs recorded from c02d2e8 and fc448dc): all 115 kernel and 67 library cases are bit-identical, so the `apple-m4-max` OpenCL fixtures, recorded from the double-literal sources, still hold exactly.
