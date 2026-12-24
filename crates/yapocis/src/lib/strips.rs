@@ -34,21 +34,22 @@ pub fn stroke_runs(points: &[[f64; 8]]) -> Vec<(usize, usize)> {
 }
 
 /// Each cell's `[lo, hi]`: its first and last rows holding any ink, a texel further each way,
-/// within -1 ..= side; NaN for a blank cell. `atlas` is `(cells, side, side)`, row-major.
-pub fn ink_rows(atlas: &[f32], cells: usize, side: usize) -> Vec<[f64; 2]> {
+/// within -1 ..= rows; NaN for a blank cell. `atlas` is `(cells, rows, cols)`, row-major
+/// (square cells or not).
+pub fn ink_rows(atlas: &[f32], cells: usize, rows: usize, cols: usize) -> Vec<[f64; 2]> {
     (0..cells)
         .map(|c| {
             let inked = |r: usize| {
-                atlas[(c * side + r) * side..(c * side + r + 1) * side]
+                atlas[(c * rows + r) * cols..(c * rows + r + 1) * cols]
                     .iter()
                     .any(|&v| v > 0.0)
             };
-            let first = (0..side).find(|&r| inked(r));
-            let last = (0..side).rev().find(|&r| inked(r));
+            let first = (0..rows).find(|&r| inked(r));
+            let last = (0..rows).rev().find(|&r| inked(r));
             match (first, last) {
                 (Some(f), Some(l)) => [
                     (-1.0f64).max(f as f64 - 1.0),
-                    (side as f64).min(l as f64 + 1.0),
+                    (rows as f64).min(l as f64 + 1.0),
                 ],
                 _ => [f64::NAN; 2],
             }
@@ -93,7 +94,8 @@ fn affine(
 /// The kernel's arrays, as `yapocis.lib.strips.quad_records`: `strokes` (first quad, quads,
 /// cell a stroke, f32), `quads` ([`QUAD_WIDTH`] f32 a quad) and each stroke's box in the
 /// kernel's axes, `[lo0, hi0, lo1, hi1]` (a box off the image for a stroke with no quads).
-/// `rows`: [`ink_rows`] of the atlas. `xy`: the kernel's axes are (column, row) (CUDA).
+/// `rows`: [`ink_rows`] of the atlas. `side`: the cell's columns; `cell_rows`: its rows (the
+/// same for a square cell). `xy`: the kernel's axes are (column, row) (CUDA).
 // NaN compares false: the negated tests skip what isn't a number, as the kernels do
 #[allow(clippy::neg_cmp_op_on_partial_ord)]
 pub fn quad_records(
@@ -101,10 +103,11 @@ pub fn quad_records(
     rows: &[[f64; 2]],
     side: usize,
     xy: bool,
+    cell_rows: usize,
 ) -> (Vec<f32>, Vec<f32>, Vec<[f64; 4]>) {
     let cells = rows.len() as f64;
     let side_f = side as f64;
-    let h = (side_f - 1.0) / 2.0;
+    let h = (cell_rows as f64 - 1.0) / 2.0;
     let mut strokes = Vec::new();
     let mut quads: Vec<f32> = Vec::new();
     let mut boxes = Vec::new();
@@ -250,14 +253,20 @@ mod tests {
         let mut atlas = vec![0.0f32; 2 * 4 * 4];
         atlas[4 + 1] = 1.0; // cell 0, row 1
         atlas[16 + 8] = 1.0; // cell 1, row 2
-        assert_eq!(ink_rows(&atlas, 2, 4), vec![[0.0, 2.0], [1.0, 3.0]]);
+        assert_eq!(ink_rows(&atlas, 2, 4, 4), vec![[0.0, 2.0], [1.0, 3.0]]);
+        // the same values as cells of 2 rows x 8 columns: texels 5 and 24 are rows 0 and 1
+        assert_eq!(ink_rows(&atlas, 2, 2, 8), vec![[-1.0, 1.0], [0.0, 2.0]]);
         // one stamp, 4 px for 4 texels, along +x: u = column offset + h
         let pts = strips_from_stamps(&[[10.0, 20.0, 1.0, 0.0, 4.0, 0.0]], 4, 2);
-        let (strokes, quads, boxes) = quad_records(&pts, &[[-1.0, 4.0]], 4, true);
+        let (strokes, quads, boxes) = quad_records(&pts, &[[-1.0, 4.0]], 4, true, 4);
         assert_eq!(strokes, vec![0.0, 1.0, 0.0]);
         assert_eq!(quads.len(), QUAD_WIDTH);
         // the first map: u = d0 + c0, v = d1 + c1 at the corner (u -1, v -1)
         assert_eq!(&quads[2..8], &[1.0, 0.0, 0.0, 1.0, -1.0, -1.0]);
         assert!(boxes[0][0] < 8.0 && boxes[0][1] > 12.0);
+        // a cell of 2 rows x 4 columns: the same map along u, v's corner half a row nearer
+        let (_, wide, _) = quad_records(&pts, &[[-1.0, 2.0]], 4, true, 2);
+        assert_eq!(&wide[2..8], &[1.0, 0.0, 0.0, 1.0, -1.0, -1.0]);
+        assert_eq!(wide[1], quads[1] + 1.0); // p1: the corner's y, a row lower
     }
 }

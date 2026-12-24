@@ -40,9 +40,11 @@ pub fn stamp_transforms(stamps: &[[f64; 6]], side: usize, xy: bool) -> Vec<f32> 
 
 /// Each stamp's box in the kernel's axes, `[lo0, hi0, lo1, hi1]`: every pixel whose texel
 /// lies within the cell and its one-texel ramp, widened by 2 pixels and a relative margin for
-/// f32 rounding; a NaN box (every tile) for a stamp with a non-finite value. As
-/// `yapocis.lib.stamps.stamp_boxes`.
-pub fn stamp_boxes(stamps: &[[f64; 6]], side: usize, xy: bool) -> Vec<[f64; 4]> {
+/// f32 rounding; a NaN box (every tile) for a stamp with a non-finite value. `side`: the
+/// cell's columns; `rows`: its rows (the same for a square cell). The box is a square about
+/// the cell's longer side. As `yapocis.lib.stamps.stamp_boxes`.
+pub fn stamp_boxes(stamps: &[[f64; 6]], side: usize, xy: bool, rows: usize) -> Vec<[f64; 4]> {
+    let longer = side.max(rows) as f64;
     let side = side as f64;
     stamps
         .iter()
@@ -52,7 +54,7 @@ pub fn stamp_boxes(stamps: &[[f64; 6]], side: usize, xy: bool) -> Vec<[f64; 4]> 
             }
             let [x, y, _, _, size, _] = *st;
             let (p0, p1) = if xy { (x, y) } else { (y, x) };
-            let reach = size.abs() * (side + 1.0) / (2.0 * side) * std::f64::consts::SQRT_2;
+            let reach = size.abs() * (longer + 1.0) / (2.0 * side) * std::f64::consts::SQRT_2;
             let reach = reach + 2.0 + 1e-5 * (p0.abs() + p1.abs() + size.abs());
             [p0 - reach, p0 + reach, p1 - reach, p1 + reach]
         })
@@ -72,7 +74,17 @@ mod tests {
         assert_eq!(t, vec![4.0, 3.0, 0.5, 0.0, 0.0, -0.5, 1.0]);
         let bad = stamp_transforms(&[[3.0, 4.0, 0.0, 0.0, 10.0, 0.0]], 5, false);
         assert!(bad[2].is_nan());
-        let b = stamp_boxes(&[[3.0, 4.0, 1.0, 0.0, f64::NAN, 0.0]], 5, false);
+        let b = stamp_boxes(&[[3.0, 4.0, 1.0, 0.0, f64::NAN, 0.0]], 5, false, 5);
         assert!(b[0][0].is_nan());
+        // a cell of 2 rows x 8 columns: the map is its columns', the box its longer side's
+        let st = [[30.0, 40.0, 1.0, 0.0, 16.0, 0.0]];
+        assert_eq!(
+            stamp_transforms(&st, 8, true),
+            vec![30.0, 40.0, 0.5, 0.0, -0.0, 0.5, 0.0]
+        );
+        let wide = stamp_boxes(&st, 8, true, 2);
+        assert_eq!(wide, stamp_boxes(&st, 8, true, 8));
+        let tall = stamp_boxes(&st, 2, true, 8);
+        assert!(tall[0][1] - tall[0][0] > 3.9 * (wide[0][1] - wide[0][0]) - 16.0);
     }
 }

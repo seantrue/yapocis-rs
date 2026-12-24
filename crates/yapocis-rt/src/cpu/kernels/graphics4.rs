@@ -199,7 +199,8 @@ fn composite(a: &Args) {
 }
 
 /// `stamps(int width, int height, float4* a, int nelements, float* coords, float* atlas,
-/// int cells, int side, float4* colors)`: atlas cells turned, scaled and placed by each
+/// int cells, int rows, int cols, float4* colors)`: atlas cells (rows x cols texels, square or
+/// not) turned, scaled and placed by each
 /// stamp's affine map (p0, p1, a00, a01, a10, a11, cell), sampled bilinearly, painted "over"
 /// at coverage x opacity (yapocis.lib.stamps).
 fn stamps(a: &Args) {
@@ -217,10 +218,11 @@ fn stamps_indexed(a: &Args, tiled: bool) {
     let coords = a.input::<f32>(4);
     let atlas = a.input::<f32>(5);
     let cells = a.int(6);
-    let side = a.int(7);
-    let colors = a.input::<f32>(8);
+    let rows = a.int(7);
+    let cols = a.int(8);
+    let colors = a.input::<f32>(9);
     let (tiles, items) = if tiled {
-        (a.input::<i32>(9).to_vec(), a.input::<i32>(10).to_vec())
+        (a.input::<i32>(10).to_vec(), a.input::<i32>(11).to_vec())
     } else {
         (Vec::new(), Vec::new())
     };
@@ -232,26 +234,29 @@ fn stamps_indexed(a: &Args, tiled: bool) {
         n,
         &colors,
         index,
-        |k, x, y| stamp(&coords[7 * k..7 * k + 7], &atlas, cells, side, x, y),
+        |k, x, y| stamp(&coords[7 * k..7 * k + 7], &atlas, [cells, rows, cols], x, y),
     );
 }
 
 /// One stamp's coverage of kernel pixel (x, y): the kernels' arithmetic, in their order.
-fn stamp(c: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32, y: f32) -> Cover {
-    let side_f = side as f32;
-    let half_side = (side_f - 1.0) * 0.5;
+fn stamp(c: &[f32], atlas: &[f32], shape: [i32; 3], x: f32, y: f32) -> Cover {
+    let [cells, rows, cols] = shape;
+    let rows_f = rows as f32;
+    let cols_f = cols as f32;
+    let half_u = (cols_f - 1.0) * 0.5;
+    let half_v = (rows_f - 1.0) * 0.5;
     let (p0, p1, a00, a01, a10, a11, cell) = (c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
     let d0 = x - p0;
     let d1 = y - p1;
-    let u = a00 * d0 + a01 * d1 + half_side;
-    let v = a10 * d0 + a11 * d1 + half_side;
-    if !(u > -1.0 && u < side_f && v > -1.0 && v < side_f) {
+    let u = a00 * d0 + a01 * d1 + half_u;
+    let v = a10 * d0 + a11 * d1 + half_v;
+    if !(u > -1.0 && u < cols_f && v > -1.0 && v < rows_f) {
         return Cover::Skip;
     }
     if !(cell >= 0.0 && cell < cells as f32) {
         return Cover::Skip;
     }
-    let base = cell as i32 * side * side;
+    let base = cell as i32 * rows * cols;
     let u0 = u.floor();
     let v0 = v.floor();
     let fu = u - u0;
@@ -260,22 +265,22 @@ fn stamp(c: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32, y: f32) -> Cov
     let iv = v0 as i32;
     let tex = |r: i32, col: i32, ok: bool| {
         if ok {
-            atlas[(base + r * side + col) as usize]
+            atlas[(base + r * cols + col) as usize]
         } else {
             0.0
         }
     };
     let t00 = tex(iv, iu, iv >= 0 && iu >= 0);
-    let t01 = tex(iv, iu + 1, iv >= 0 && iu + 1 < side);
-    let t10 = tex(iv + 1, iu, iv + 1 < side && iu >= 0);
-    let t11 = tex(iv + 1, iu + 1, iv + 1 < side && iu + 1 < side);
+    let t01 = tex(iv, iu + 1, iv >= 0 && iu + 1 < cols);
+    let t10 = tex(iv + 1, iu, iv + 1 < rows && iu >= 0);
+    let t11 = tex(iv + 1, iu + 1, iv + 1 < rows && iu + 1 < cols);
     let top = t00 * (1.0 - fu) + t01 * fu;
     let bottom = t10 * (1.0 - fu) + t11 * fu;
     Cover::Soft(top * (1.0 - fv) + bottom * fv)
 }
 
 /// `strips(int width, int height, float4* a, int nelements, float* coords, float* quads,
-/// float* atlas, int cells, int side, float4* colors)`: atlas cells bent along strokes, each
+/// float* atlas, int cells, int rows, int cols, float4* colors)`: atlas cells bent along strokes, each
 /// stroke (first quad, quads, cell) a run of quads of 24 floats (yapocis.lib.strips); a
 /// stroke's coverage is the largest of its quads' bilinear samples, painted "over" at
 /// coverage x opacity.
@@ -295,10 +300,11 @@ fn strips_indexed(a: &Args, tiled: bool) {
     let quads = a.input::<f32>(5);
     let atlas = a.input::<f32>(6);
     let cells = a.int(7);
-    let side = a.int(8);
-    let colors = a.input::<f32>(9);
+    let rows = a.int(8);
+    let cols = a.int(9);
+    let colors = a.input::<f32>(10);
     let (tiles, items) = if tiled {
-        (a.input::<i32>(10).to_vec(), a.input::<i32>(11).to_vec())
+        (a.input::<i32>(11).to_vec(), a.input::<i32>(12).to_vec())
     } else {
         (Vec::new(), Vec::new())
     };
@@ -310,20 +316,31 @@ fn strips_indexed(a: &Args, tiled: bool) {
         n,
         &colors,
         index,
-        |k, x, y| strip(&coords[3 * k..3 * k + 3], &quads, &atlas, cells, side, x, y),
+        |k, x, y| {
+            strip(
+                &coords[3 * k..3 * k + 3],
+                &quads,
+                &atlas,
+                [cells, rows, cols],
+                x,
+                y,
+            )
+        },
     );
 }
 
 /// One stroke's coverage of kernel pixel (x, y): the kernels' arithmetic, in their order.
 // NaN compares false: the negated tests skip what isn't a number, as the kernels do
 #[allow(clippy::neg_cmp_op_on_partial_ord)]
-fn strip(c: &[f32], quads: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32, y: f32) -> Cover {
+fn strip(c: &[f32], quads: &[f32], atlas: &[f32], shape: [i32; 3], x: f32, y: f32) -> Cover {
+    let [cells, rows, cols] = shape;
     let (first, count, cell) = (c[0], c[1], c[2]);
     if !(cell >= 0.0 && cell < cells as f32) {
         return Cover::Skip;
     }
-    let side_f = side as f32;
-    let base = cell as i32 * side * side;
+    let rows_f = rows as f32;
+    let cols_f = cols as f32;
+    let base = cell as i32 * rows * cols;
     let q_end = first as i32 + count as i32;
     let mut coverage = 0.0f32;
     for q in first as i32..q_end {
@@ -344,7 +361,7 @@ fn strip(c: &[f32], quads: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32,
         if !(u >= u_lo - 0.001 && u <= u_hi + 0.001 && v >= v_lo && v <= v_hi) {
             continue;
         }
-        if !(u > -1.0 && u < side_f && v > -1.0 && v < side_f) {
+        if !(u > -1.0 && u < cols_f && v > -1.0 && v < rows_f) {
             continue;
         }
         let u0 = u.floor();
@@ -355,15 +372,15 @@ fn strip(c: &[f32], quads: &[f32], atlas: &[f32], cells: i32, side: i32, x: f32,
         let iv = v0 as i32;
         let tex = |row: i32, col: i32, ok: bool| {
             if ok {
-                atlas[(base + row * side + col) as usize]
+                atlas[(base + row * cols + col) as usize]
             } else {
                 0.0
             }
         };
         let t00 = tex(iv, iu, iv >= 0 && iu >= 0);
-        let t01 = tex(iv, iu + 1, iv >= 0 && iu + 1 < side);
-        let t10 = tex(iv + 1, iu, iv + 1 < side && iu >= 0);
-        let t11 = tex(iv + 1, iu + 1, iv + 1 < side && iu + 1 < side);
+        let t01 = tex(iv, iu + 1, iv >= 0 && iu + 1 < cols);
+        let t10 = tex(iv + 1, iu, iv + 1 < rows && iu >= 0);
+        let t11 = tex(iv + 1, iu + 1, iv + 1 < rows && iu + 1 < cols);
         let top = t00 * (1.0 - fu) + t01 * fu;
         let bottom = t10 * (1.0 - fu) + t11 * fu;
         let sample = top * (1.0 - fv) + bottom * fv;
